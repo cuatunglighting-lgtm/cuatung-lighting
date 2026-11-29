@@ -434,9 +434,14 @@ header.topbar .online.offline{background:#fde2e2;color:#b42318}
 /* V11.0.14j: iOS 26 – thanh trên PHẢI là màu đặc, không chuyển màu/trong suốt, nếu không Safari phủ lớp kính mờ */
 header.topbar{background:#0b2748!important;background-image:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;opacity:1!important}
 
-/* V11.0.14k iOS 26: trang KHÔNG cuộn dưới thanh tiêu đề. Chỉ vùng nội dung (#app) cuộn, bắt đầu ngay dưới thanh.
-   Khi tài liệu chính cuộn, iOS 26 phủ "kính mờ" lên vùng trên cùng (scroll-edge effect) dù thanh là màu đặc. */
-html,body{height:100%;overflow:hidden;overscroll-behavior:none}
-#app{position:fixed;left:0;right:0;bottom:0;top:var(--tbh,calc(var(--topbar-h) + env(safe-area-inset-top)));padding-top:0!important;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;background:var(--bg,#eef3f9)}
-.del-bar{top:0!important}
-@media print{html,body{height:auto!important;overflow:visible!important}#app{position:static!important;overflow:visible!important}}
+/* ===== V11.0.14l iOS 26 thanh tiêu đề rõ nét =====
+   1) Nội dung thanh (logo/chữ/nút) lùi xuống 10px dưới thanh trạng thái – giống bố cục 09:59 đã rõ nét, tránh dải mờ ngay dưới tai thỏ.
+   2) Thanh là một mảng navy đồng nhất: ô trạng thái dùng nền tối trong (không dùng mảng sáng đặc). */
+header.topbar{padding-top:calc(env(safe-area-inset-top, 0px) + 10px)!important;padding-bottom:10px!important}
+header.topbar .online{height:30px;padding:0 12px;gap:7px;border:1px solid rgba(34,197,94,.45);background:rgba(34,197,94,.16);color:#86efac;font-size:11.5px;font-weight:900;letter-spacing:.6px}
+header.topbar .online::before{display:block;content:'';width:8px;height:8px;border-radius:50%;background:#22c55e;flex:0 0 auto;box-shadow:none}
+header.topbar .online.ready{border-color:rgba(34,197,94,.45);background:rgba(34,197,94,.16);color:#86efac}
+header.topbar .online.offline{border-color:rgba(248,113,113,.6);background:rgba(239,68,68,.2);color:#fecaca}
+header.topbar .online.offline::before{background:#ef4444;animation:netpulse 1.4s ease-in-out infinite}
+header.topbar .brand img{box-shadow:none}
+@media (max-width:359px){header.topbar .online{padding:0 8px;font-size:10px;letter-spacing:.3px}header.topbar .online::before{display:none}header.topbar .brand b{font-size:13.5px}header.topbar .brand span{font-size:9px;letter-spacing:.5px}}

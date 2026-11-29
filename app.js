@@ -8,7 +8,7 @@ function localTime(){return new Date().toISOString()}
 function setNet(ok){const e=$('netState');if(!e)return;e.textContent=ok?'ONLINE':'OFFLINE';e.classList.toggle('offline',!ok);e.classList.remove('ready')}
 function toast(m){const e=$('toast');e.textContent=m;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),3200)}
 let restoringHistory=false;
-function page(html){const a=$('app');a.innerHTML=html;a.scrollTop=0;window.scrollTo(0,0);if(!isAttendanceScreen())gpsMaybeStop();navAfterRender()}
+function page(html){$('app').innerHTML=html;window.scrollTo(0,0);if(!isAttendanceScreen())gpsMaybeStop();navAfterRender()}
 function goBack(){
   if(me&&me.ROLE==='ADMIN') renderAdminHome(); else renderUserHome();
 }
