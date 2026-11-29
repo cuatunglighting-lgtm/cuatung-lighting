@@ -445,3 +445,84 @@ header.topbar .online.offline{border-color:rgba(248,113,113,.6);background:rgba(
 header.topbar .online.offline::before{background:#ef4444;animation:netpulse 1.4s ease-in-out infinite}
 header.topbar .brand img{box-shadow:none}
 @media (max-width:359px){header.topbar .online{padding:0 8px;font-size:10px;letter-spacing:.3px}header.topbar .online::before{display:none}header.topbar .brand b{font-size:13.5px}header.topbar .brand span{font-size:9px;letter-spacing:.5px}}
+/* V11.0.14m: thanh trạng thái iOS tô ĐẶC (status-bar-style=black). Nội dung app bắt đầu dưới thanh trạng thái → iOS không còn phủ kính mờ. */
+header.topbar{padding-top:calc(env(safe-area-inset-top, 0px) + 8px)!important;padding-bottom:8px!important}
+
+/* ===== V11.0.14n iOS 26: KHÔNG ghim cố định thanh tiêu đề =====
+   iOS 26 phủ "kính mờ" lên mọi phần tử position:fixed/sticky ở mép trên (lỗi WebKit 301108).
+   Giải pháp: thanh tiêu đề nằm trong luồng trang (không fixed), trang chính đứng yên, chỉ vùng nội dung #app cuộn bên dưới.
+   Thanh vẫn luôn hiện ở trên cùng vì nó không bao giờ cuộn đi. Nội dung thanh hạ thấp 14px dưới thanh trạng thái. */
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{display:flex;flex-direction:column;height:100vh;height:100dvh;min-height:0!important}
+header.topbar{position:relative!important;top:auto!important;flex:0 0 auto;z-index:40;padding-top:calc(env(safe-area-inset-top, 0px) + 14px)!important;padding-bottom:10px!important}
+#app{flex:1 1 auto;min-height:0;padding-top:0!important;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;position:relative}
+.screen{min-height:0}
+.del-bar{top:0!important}
+@media print{html,body{height:auto!important;overflow:visible!important;display:block!important}#app{overflow:visible!important}}
+/* ===== V11.0.14n Báo cáo ngày: tên + từng ca có công; bên phải 2 ô (công / chấm bù) ===== */
+.rp-cap .muted{font-weight:600;font-size:12px;color:#94a3b8}
+.rd-card{display:flex;gap:10px;align-items:stretch;background:#fff;border:1px solid #e3ebf5;border-radius:18px;padding:12px;margin-bottom:10px;box-shadow:0 3px 10px rgba(18,55,95,.05)}
+.rd-main{flex:1 1 auto;min-width:0}
+.rd-main .rp-name{font-size:16px;display:inline-flex;align-items:center;gap:4px;min-height:32px}
+.rd-main .rp-name span{color:#94a3b8;font-weight:700}
+.rd-lines{display:flex;flex-direction:column;gap:6px;margin-top:4px}
+.rd-line{display:flex;align-items:center;gap:8px;width:100%;min-height:40px;border:1px solid transparent;border-radius:12px;padding:6px 10px;background:#f6f8fb;text-align:left;font:inherit;color:var(--navy)}
+.rd-line .rd-dot{width:8px;height:8px;border-radius:50%;flex:0 0 auto;background:#94a3b8}
+.rd-line .rd-sh{font-weight:900;font-size:13.5px;min-width:44px;letter-spacing:.2px}
+.rd-line .rd-t{font-weight:800;font-size:14.5px;font-variant-numeric:tabular-nums;flex:1 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rd-line .rd-w{font-style:normal;color:#b45309;font-size:13px}
+.rd-line .rd-chev{color:#94a3b8;font-weight:900;transition:transform .15s}
+.rd-line.open .rd-chev{transform:rotate(90deg)}
+.rd-line.ok{background:#ecf8f1;border-color:#cdebd9}.rd-line.ok .rd-dot{background:#16a34a}.rd-line.ok .rd-sh{color:#13723f}
+.rd-line.pend{background:#fff6e8;border-color:#fbe0b4}.rd-line.pend .rd-dot{background:#d97706}.rd-line.pend .rd-sh{color:#92400e}
+.rd-line.mk{background:#eef4fd;border-color:#cfe0f7}.rd-line.mk .rd-dot{background:#1b74d1}.rd-line.mk .rd-sh{color:#1d4f8f}
+.rd-line.leave{background:#f6effe;border-color:#e6d5fb}.rd-line.leave .rd-dot{background:#7c3aed}.rd-line.leave .rd-sh{color:#6b21a8}
+.rd-line.static{cursor:default}
+.rd-line:active:not(.static){filter:brightness(.97)}
+.rd-none{color:#94a3b8;font-weight:700;font-size:13.5px;padding:8px 2px}
+.rd-detail{margin:-2px 0 4px;border:1px solid #e3ebf5;border-radius:12px;background:#fff;padding:8px 10px;display:grid;gap:6px;font-size:13.5px}
+.rd-detail>div{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.rd-detail>div>span{color:#64748b;font-weight:700;flex:0 0 auto}
+.rd-detail>div>b{text-align:right;font-weight:850;overflow-wrap:anywhere}
+.rd-detail .rd-pos{flex-direction:column;align-items:flex-start;gap:3px}
+.rd-detail .rd-pos p{margin:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.rd-detail .muted{color:#94a3b8;font-size:12px}
+.rd-map{font-weight:850;color:var(--z-blue,#1b74d1);text-decoration:none;white-space:nowrap}
+.rd-detail .t-ok{color:#13723f}.rd-detail .t-pend{color:#92400e}
+.rd-detail em.flag{font-style:normal;font-size:11.5px;padding:1px 6px;margin-left:4px}
+.rd-side{flex:0 0 74px;display:grid;grid-template-rows:1fr 1fr;gap:8px}
+.rd-credit,.rd-mk,.rd-full{border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:56px;text-align:center;line-height:1.1}
+.rd-credit b{font-size:20px;font-weight:900;font-variant-numeric:tabular-nums}.rd-credit small{font-size:11.5px;font-weight:800;opacity:.8}
+.rd-credit.ok{background:var(--green-soft,#e6f6ec);color:var(--green-dark,#13723f)}
+.rd-credit.mid{background:var(--amber-soft,#fff3dc);color:#b45309}
+.rd-credit.zero{background:var(--red-soft,#fdecec);color:#a32121}
+.rd-mk{border:1.5px dashed #9cc3ef;background:#f3f8fe;color:#1b5fae;padding:4px;font:inherit}
+.rd-mk b{font-size:20px;font-weight:900;line-height:1}.rd-mk small{font-size:11.5px;font-weight:850}
+.rd-mk:active{background:#e4effc}
+.rd-full{background:#f1f5f9;color:#64748b;font-size:12px;font-weight:850}
+@media (max-width:359px){.rd-side{flex-basis:64px}.rd-line .rd-sh{min-width:38px;font-size:12.5px}.rd-line .rd-t{font-size:13.5px}}
+.rd-side{align-self:flex-start;grid-template-rows:auto auto;position:sticky;top:6px}.rd-credit,.rd-mk,.rd-full{height:60px;min-height:0}
+/* V11.0.14n nút đang lưu */
+.btn.saving,button.saving{opacity:.75;cursor:progress;pointer-events:none}
+.spin{display:inline-block;width:16px;height:16px;border:2.5px solid currentColor;border-right-color:transparent;border-radius:50%;vertical-align:-3px;margin-right:6px;animation:clspin .8s linear infinite}
+/* ===== V11.0.14o Màn CÔNG TRÌNH gọn ===== */
+.pj-top .btn{width:100%;min-height:50px}
+.pj-tabs{margin-top:12px}
+.pj-n{background:#cbd5e1;color:#0b2748}.ap-tab.on .pj-n{background:#1b74d1;color:#fff}
+#pjSearch{width:100%;margin:0 0 10px;min-height:44px;border:2px solid var(--line,#dbe4ef);border-radius:14px;padding:8px 12px;background:#fff}
+.pj-list{display:flex;flex-direction:column;gap:8px}
+.pj-card{background:#fff;border:1px solid #e3ebf5;border-radius:16px;padding:10px 12px;box-shadow:0 2px 8px rgba(18,55,95,.05)}
+.pj-card.off{background:#f8fafc}
+.pj-row1{display:flex;align-items:center;gap:8px;min-width:0}
+.pj-id{flex:0 0 auto;font-size:12px;font-weight:900;color:#1d4f8f;background:#e8f1fc;border-radius:8px;padding:3px 7px;font-variant-numeric:tabular-nums}
+.pj-name{flex:1 1 auto;min-width:0;font-size:16px;font-weight:900;color:var(--navy,#0b2748);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pj-card.off .pj-name{color:#64748b}
+.pj-st{flex:0 0 auto;font-size:11.5px;font-weight:900;border-radius:999px;padding:3px 9px}
+.pj-st.on{background:#e6f6ec;color:#13723f}.pj-st.off{background:#fff3dc;color:#92400e}.pj-st.del{background:#fdecec;color:#a32121}
+.pj-meta{display:flex;flex-wrap:wrap;gap:4px 12px;margin:4px 0 8px;font-size:13px;color:#64748b;font-weight:650}
+.pj-map{color:#1b74d1;font-weight:850;text-decoration:none;white-space:nowrap}
+.pj-acts{display:flex;gap:6px}
+.pj-acts .btn{min-height:38px;padding:6px 12px;font-size:13.5px;flex:0 0 auto}
+.pj-acts .btn:first-child{flex:1 1 auto}
+.pj-acts .btn.ghost-red{margin-left:auto}
+.pj-tabs{grid-template-columns:repeat(2,1fr)}.pj-top .btn{min-height:46px}
