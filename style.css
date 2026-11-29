@@ -558,3 +558,16 @@ html.tbv-4 .rd-side{position:static}
 .home-head .icon-btn .dot{top:-6px;right:-6px}
 .avatar{width:44px;height:44px;font-size:15px}
 .act-ico.ok{color:var(--z-green)}.act-ico.lv{color:var(--z-amber)}.act-ico svg{width:22px;height:22px}
+
+/* V11.0.14q trạng thái quá giờ vào ca */
+.today-card.miss{--tc:#dc2626;--tcs:#fdecec}
+.today-card.miss .today-status{color:#a32121;font-size:17px}
+.today-hint{margin:0 0 8px;color:#92400e;font-weight:800;font-size:14px}
+.helper.center{text-align:center;margin-top:8px}
+.rd-edit{justify-content:flex-end!important;padding-top:4px}.rd-edit .btn{min-height:36px;font-size:13px}.mk-del{margin:6px 0 2px;min-height:44px}
+
+/* V11.0.14q quy tắc chung – ẩn ô trễ/sớm theo từng ca (không còn dùng) */
+.shift-tolerances{display:none!important}
+.field:has(#sf_late),.field:has(#sf_early){display:none!important}
+.rule-box{background:#eef6ff;border:1px solid #cfe2f8;border-radius:14px;padding:10px 12px;margin-bottom:10px;font-size:13.5px;color:#0b2748}
+.rule-box ul{margin:6px 0 0;padding-left:18px}.rule-box li{margin:3px 0}
