@@ -304,3 +304,9 @@ input[type=date]::-webkit-date-and-time-value,input[type=month]::-webkit-date-an
 html{background-color:#0b2748}
 body{min-height:100vh;min-height:100dvh}
 @media print{#app{padding-top:0!important}}
+
+/* V11.0.14f password eye */
+.pw-wrap{position:relative;display:block}.pw-wrap input{display:block;padding-right:56px!important}
+.pw-eye{position:absolute;right:4px;top:0;bottom:0;margin:auto 0;transform:none;width:48px;height:44px;border:0;background:transparent;color:#64748b;display:flex;align-items:center;justify-content:center;border-radius:12px;padding:0;-webkit-tap-highlight-color:transparent}
+.pw-eye.on{color:var(--blue,#1b74d1)}.pw-wrap .pw-eye:active,.pw-wrap .pw-eye:focus{transform:none!important;filter:none!important;box-shadow:none!important;outline:none;opacity:.6}.pw-wrap .pw-eye:not(:active){opacity:1}
+input::-ms-reveal,input::-ms-clear{display:none}
