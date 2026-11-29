@@ -526,3 +526,35 @@ header.topbar{position:relative!important;top:auto!important;flex:0 0 auto;z-ind
 .pj-acts .btn:first-child{flex:1 1 auto}
 .pj-acts .btn.ghost-red{margin-left:auto}
 .pj-tabs{grid-template-columns:repeat(2,1fr)}.pj-top .btn{min-height:46px}
+/* ===== V11.0.14p Thanh tiêu đề: 4 kiểu thử trên iPhone (giữ logo 1,5 giây để đổi) ===== */
+.sb-fill{display:none;flex:0 0 auto;background:#0b2748;width:100%}
+.brand img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+/* Kiểu 2 (mặc định): dải navy riêng phủ thanh trạng thái; thanh tiêu đề là khối thứ hai, không chạm mép trên */
+html.tbv-2 .sb-fill{display:block;height:calc(env(safe-area-inset-top,0px) + 6px)}
+html.tbv-2 header.topbar{padding-top:8px!important;border-top:0}
+/* Kiểu 3: dải navy cao hơn 40px – thanh tiêu đề nằm hẳn dưới vùng mờ */
+html.tbv-3 .sb-fill{display:block;height:calc(env(safe-area-inset-top,0px) + 40px)}
+html.tbv-3 header.topbar{padding-top:4px!important}
+/* Kiểu 4: cả trang cuộn bình thường, thanh tiêu đề cuộn đi theo nội dung */
+html.tbv-4,html.tbv-4 body{height:auto;overflow:visible;display:block}
+html.tbv-4 #app{overflow:visible;flex:none}
+html.tbv-4 .rd-side{position:static}
+
+/* ===== V11.0.14p Biểu tượng nét đồng bộ, bỏ emoji ===== */
+.menu-card::after{display:none!important}
+.menu-card{min-height:0;padding:14px 14px 12px}
+.menu-card .ico{width:44px;height:44px;border-radius:13px;margin-bottom:10px;color:var(--zc)}
+.menu-card .ico svg{width:24px;height:24px}
+.menu-card .mc-t{font-size:15.5px;line-height:1.2}
+.menu-card small{font-size:12.5px;line-height:1.3;margin-top:2px}
+.qtile .qi{color:var(--z-blue)}
+.qgrid .qtile:nth-child(6n+2) .qi{color:var(--z-violet)}.qgrid .qtile:nth-child(6n+3) .qi{color:var(--z-amber)}.qgrid .qtile:nth-child(6n+4) .qi{color:var(--z-teal)}.qgrid .qtile:nth-child(6n+5) .qi{color:var(--z-green)}.qgrid .qtile:nth-child(6n) .qi{color:var(--z-red)}
+.qtile .qi svg{width:22px;height:22px}
+/* Thẻ chào: 2 nút gọn, cùng kiểu trắng viền, biểu tượng màu */
+.home-head .icon-btn{width:48px;height:48px;border-radius:14px;background:#fff!important;border:1.5px solid #dbe5f1!important;box-shadow:0 1px 3px rgba(18,55,95,.06)}
+.home-head .sync-btn{color:var(--z-blue)}
+.home-head .bell-btn{color:#b45309}
+.home-head .icon-btn svg{width:24px;height:24px}
+.home-head .icon-btn .dot{top:-6px;right:-6px}
+.avatar{width:44px;height:44px;font-size:15px}
+.act-ico.ok{color:var(--z-green)}.act-ico.lv{color:var(--z-amber)}.act-ico svg{width:22px;height:22px}
