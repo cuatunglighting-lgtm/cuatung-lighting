@@ -433,3 +433,10 @@ header.topbar .online.offline{background:#fde2e2;color:#b42318}
 
 /* V11.0.14j: iOS 26 – thanh trên PHẢI là màu đặc, không chuyển màu/trong suốt, nếu không Safari phủ lớp kính mờ */
 header.topbar{background:#0b2748!important;background-image:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;opacity:1!important}
+
+/* V11.0.14k iOS 26: trang KHÔNG cuộn dưới thanh tiêu đề. Chỉ vùng nội dung (#app) cuộn, bắt đầu ngay dưới thanh.
+   Khi tài liệu chính cuộn, iOS 26 phủ "kính mờ" lên vùng trên cùng (scroll-edge effect) dù thanh là màu đặc. */
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+#app{position:fixed;left:0;right:0;bottom:0;top:var(--tbh,calc(var(--topbar-h) + env(safe-area-inset-top)));padding-top:0!important;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;background:var(--bg,#eef3f9)}
+.del-bar{top:0!important}
+@media print{html,body{height:auto!important;overflow:visible!important}#app{position:static!important;overflow:visible!important}}
