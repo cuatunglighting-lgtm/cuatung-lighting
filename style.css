@@ -323,7 +323,7 @@ input::-ms-reveal,input::-ms-clear{display:none}
 /* ===== V11.0.14h TOP BAR – một khối duy nhất, đè các bản cũ. Không cắt chữ thương hiệu trên mọi máy ===== */
 header.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:58px;
   padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));
-  background:linear-gradient(180deg,#0d2c50 0%,#0a2442 100%);border-bottom:1px solid rgba(255,255,255,.06);box-shadow:0 2px 10px rgba(5,20,40,.18)}
+  background-color:#0b2748;background-image:none;border-bottom:0;box-shadow:0 2px 8px rgba(0,0,0,.12)}
 header.topbar .brand{display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 auto}
 header.topbar .brand img{width:40px;height:40px;border-radius:11px;padding:2px;background:#fff;flex:0 0 auto;box-shadow:0 0 0 1px rgba(255,255,255,.18)}
 header.topbar .brand-copy{min-width:0;max-width:none;display:flex;flex-direction:column;justify-content:center}
@@ -430,3 +430,6 @@ header.topbar .online.offline{background:#fde2e2;color:#b42318}
 .menu-card::after{width:72px;height:72px;right:-22px;bottom:-22px;opacity:.75}
 .act-txt b{white-space:normal;overflow:visible;text-overflow:clip;font-size:13.5px;line-height:1.2}.act-card{padding:12px 10px;gap:8px}
 .act-card:not(.hot) .act-num{display:none}
+
+/* V11.0.14j: iOS 26 – thanh trên PHẢI là màu đặc, không chuyển màu/trong suốt, nếu không Safari phủ lớp kính mờ */
+header.topbar{background:#0b2748!important;background-image:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;opacity:1!important}
