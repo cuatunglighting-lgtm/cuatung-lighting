@@ -310,3 +310,12 @@ body{min-height:100vh;min-height:100dvh}
 .pw-eye{position:absolute;right:4px;top:0;bottom:0;margin:auto 0;transform:none;width:48px;height:44px;border:0;background:transparent;color:#64748b;display:flex;align-items:center;justify-content:center;border-radius:12px;padding:0;-webkit-tap-highlight-color:transparent}
 .pw-eye.on{color:var(--blue,#1b74d1)}.pw-wrap .pw-eye:active,.pw-wrap .pw-eye:focus{transform:none!important;filter:none!important;box-shadow:none!important;outline:none;opacity:.6}.pw-wrap .pw-eye:not(:active){opacity:1}
 input::-ms-reveal,input::-ms-clear{display:none}
+/* V11.0.14g approval tabs */
+.ap-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#eef3f9;border-radius:16px;padding:5px;margin:4px 0 12px}
+.ap-tab{border:0;background:transparent;border-radius:12px;min-height:44px;font-weight:850;color:var(--muted);font-size:15px;padding:6px 4px;display:flex;align-items:center;justify-content:center;gap:6px}
+.ap-tab.on{background:#fff;color:var(--navy);box-shadow:0 1px 4px rgba(18,55,95,.12)}
+.ap-tab:active{transform:none!important}
+.ap-badge{background:#e5484d;color:#fff;border-radius:999px;font-size:12px;min-width:20px;height:20px;line-height:20px;padding:0 6px}
+.ap-actions.one{grid-template-columns:1fr}
+.ap-card.is-rej{opacity:.92;border-left:4px solid #e5484d}
+#adSearch{width:100%;margin:8px 0 4px;min-height:44px;border:2px solid var(--line);border-radius:14px;padding:8px 12px;background:#fff}
