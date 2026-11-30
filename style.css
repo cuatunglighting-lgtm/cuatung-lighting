@@ -571,3 +571,16 @@ html.tbv-4 .rd-side{position:static}
 .field:has(#sf_late),.field:has(#sf_early){display:none!important}
 .rule-box{background:#eef6ff;border:1px solid #cfe2f8;border-radius:14px;padding:10px 12px;margin-bottom:10px;font-size:13.5px;color:#0b2748}
 .rule-box ul{margin:6px 0 0;padding-left:18px}.rule-box li{margin:3px 0}
+
+/* V11.0.14r nhắc vào ca */
+.rmd-box{background:#fff;border:1px solid #e3ebf5;border-radius:14px;padding:10px 12px;margin-bottom:10px;font-size:13.5px}
+.rmd-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.rmd-pill{font-size:11.5px;font-weight:900;border-radius:999px;padding:3px 10px}.rmd-pill.on{background:#e6f6ec;color:#13723f}.rmd-pill.off{background:#fdecec;color:#a32121}
+.rmd-box .muted{color:#64748b;margin:6px 0 4px}
+.rmd-list{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:4px}.rmd-list li{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-weight:750}.rmd-list li span{flex:1 1 auto}.rmd-list small{flex-basis:100%;color:#64748b;font-weight:600}
+.rmd-err{color:#a32121;font-weight:750;margin:6px 0}
+.rmd-acts{display:flex;gap:8px}.rmd-acts .btn{min-height:38px}
+
+/* V11.0.14r hướng dẫn vị trí iPhone */
+.tip-box{margin-top:10px;background:#eef6ff;border:1px solid #cfe2f8;border-radius:14px;padding:10px 12px;font-size:14px;color:#0b2748}
+.tip-box p{margin:4px 0 8px}.tip-box .btn{min-height:36px}
