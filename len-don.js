@@ -217,7 +217,7 @@
           if (isQD(p, u)) h = `1 ${esc(p.DonVi)} = ${qs(p.TiLeQD)} ${esc(p.DonViQD)}${v > 0 ? ` · ${qs(v)} ${esc(u)} = ${qs(v / p.TiLeQD)} ${esc(p.DonVi)}` : ''}`;
           else if (norm(u) === norm(p.DonVi)) h = `1 ${esc(p.DonVi)} = ${qs(p.TiLeQD)} ${esc(p.DonViQD)}${v > 0 ? ` · ${qs(v)} ${esc(u)} = ${qs(v * p.TiLeQD)} ${esc(p.DonViQD)}` : ''}`;
         }
-        m.querySelector('#ldHint').innerHTML = h;
+        m.querySelector('#ldHint').innerHTML = ''; // hệ thống tự quy đổi, không hiện ghi chú
         const quick = isQD(p, u) ? [1, 2, 4, 6, 8, 10, 20, 50] : [1, 2, 5, 10, 20, 50, 100];
         m.querySelector('#ldQk').innerHTML = quick.map(n => `<button type="button" data-n="${n}">${n}</button>`).join('');
         m.querySelectorAll('#ldQk button').forEach(b => b.onclick = () => { q.value = b.dataset.n; upd(); });
