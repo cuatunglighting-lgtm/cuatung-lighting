@@ -72,10 +72,11 @@
     return Object.assign({}, p, { _n: n, _w: w, _i: w.map(x => /^\d/.test(x) ? x : x[0]).join(''), _s: norm([p.MaSP, p.TenSP, p.NhomHang, p.ThuongHieu, p.MaVach].join(' ')) }); }
   const units = p => p ? [p.DonVi, ...(p.DonViQD && Number(p.TiLeQD) > 0 ? [p.DonViQD] : [])].filter(Boolean) : [];
   // Ô xổ ĐVT: ĐVT của hàng trước (kèm quy đổi), rồi ĐVT thông dụng, cuối cùng "Khác…"
-  function uOpts(p, cur, short) {
-    const own = units(p), seen = new Set(own.map(norm)), rest = [...UNITS, 'Cuộn', 'Hộp', 'Cây', cur].filter(u => u && !seen.has(norm(u)) && (seen.add(norm(u)), true));
-    const o = u => `<option value="${esc(u)}" ${norm(u) === norm(cur) ? 'selected' : ''}>${esc(u)}${!short && p && isQD(p, u) ? ` (1 ${esc(p.DonVi)} = ${qs(p.TiLeQD)} ${esc(u)})` : ''}</option>`;
-    return (own.length ? `<optgroup label="ĐVT của hàng">${own.map(o).join('')}</optgroup><optgroup label="Khác">${rest.map(o).join('')}</optgroup>` : rest.map(o).join('')) + '<option value="__">Khác… (tự nhập)</option>';
+  // Ô xổ ĐVT: chỉ ĐVT của mặt hàng (ĐVT chính + quy đổi nếu có) + "Khác…" để tự nhập; hàng mới thì ĐVT thông dụng
+  function uOpts(p, cur) {
+    const own = p ? units(p) : UNITS.slice();
+    if (cur && !own.some(u => norm(u) === norm(cur))) own.push(cur);
+    return own.map(u => `<option value="${esc(u)}" ${norm(u) === norm(cur) ? 'selected' : ''}>${esc(u)}</option>`).join('') + '<option value="__">Khác… (tự nhập)</option>';
   }
   const isQD = (p, u) => !!(p && p.DonViQD && Number(p.TiLeQD) > 0 && norm(u) === norm(p.DonViQD) && norm(u) !== norm(p.DonVi));
   function rank(raw, list, freq, limit) {
@@ -285,10 +286,15 @@
         <div class="btns"><button class="s" id="ldLe">Khách lẻ</button><button class="ok" id="ldNk">Dùng khách mới</button></div>`);
       const q = m.querySelector('#ldKq'), s = m.querySelector('#ldKs');
       const draw = () => { const t = norm(q.value).trim().split(/\s+/).filter(Boolean), d = q.value.replace(/\D/g, '');
-        const L = S.cat.customers.filter(c => (!t.length || t.every(x => norm(c.TenKH).includes(x))) || (d.length >= 3 && String(c.SoDienThoai).includes(d))).slice(0, 40);
+        // Tìm thông minh: tên không dấu / đầu từ / chữ cái đầu, SĐT (đầu, cuối, giữa)
+        const qn = t.join(' '), qc = t.join(''), only = d.length >= 3 && d.length === qc.length;
+        const L = S.cat.customers.map(c => { const n = norm(c.TenKH), w = n.split(/[^a-z0-9]+/).filter(Boolean), ph = String(c.SoDienThoai || '');
+            let sc = !t.length ? 1 : only && ph ? (ph.endsWith(d) ? 7 : ph.startsWith(d) ? 6 : ph.includes(d) ? 4 : 0) : 0;
+            if (!sc && t.length) sc = n.startsWith(qn) ? 6 : t.every(x => w.some(y => y.startsWith(x))) ? 5 : qc.length >= 2 && w.map(y => y[0]).join('').startsWith(qc) ? 4 : t.every(x => n.includes(x)) ? 2 : 0;
+            return [sc, c]; }).filter(x => x[0]).sort((a, b) => b[0] - a[0] || a[1].TenKH.localeCompare(b[1].TenKH)).map(x => x[1]).slice(0, 40);
         s.innerHTML = L.map(c => `<div class="li" data-k="${esc(c.MaKH)}"><div><b>${esc(c.TenKH)}</b><div class="mut">${esc(c.SoDienThoai || '')}</div></div></div>`).join('') || '<div class="mut" style="padding:.6rem">Không tìm thấy – thêm khách mới bên dưới.</div>';
         s.querySelectorAll('.li').forEach(x => x.onclick = () => { S.kh = S.cat.customers.find(c => c.MaKH === x.dataset.k); S.newKh = null; save(); closeSheet(); render(); }); };
-      q.oninput = draw; draw(); setTimeout(() => q.focus(), 60);
+      q.oninput = draw; q.onkeydown = e => { if (e.key === 'Enter') { const f = s.querySelector('.li'); if (f) f.click(); } }; draw(); setTimeout(() => q.focus(), 60);
       m.querySelector('#ldLe').onclick = () => { S.kh = S.newKh = null; save(); closeSheet(); render(); };
       m.querySelector('#ldNk').onclick = () => { const ten = m.querySelector('#ldNt').value.trim(); if (!ten) return alert('Nhập tên khách mới');
         S.newKh = { ten, sdt: m.querySelector('#ldNs').value.trim() }; S.kh = null; save(); closeSheet(); render(); };
