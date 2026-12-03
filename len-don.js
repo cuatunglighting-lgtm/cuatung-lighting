@@ -29,13 +29,19 @@
   .ld .pc.on{border-color:var(--p2);box-shadow:0 0 0 2px var(--p2)}
   .ld .pc b{line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.ld .pc .m{font-size:.78rem;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .ld .pc .u{margin-top:auto;font-size:.82rem;font-weight:700;color:var(--p)}.ld .pc .u i{font-style:normal;color:var(--p2)}
-  .ld .pc .q{position:absolute;top:-.45rem;right:-.3rem;background:var(--p2);color:#fff;border-radius:99px;padding:0 .45rem;font-weight:800;font-size:.85rem;line-height:1.6rem;min-width:1.6rem;text-align:center}
+  .ld .pc .q{position:absolute;top:-.45rem;left:-.3rem;background:var(--p2);color:#fff;border-radius:99px;padding:0 .45rem;font-weight:800;font-size:.85rem;line-height:1.6rem;min-width:1.6rem;text-align:center}
+  .ld .pc .ed{position:absolute;top:.35rem;right:.35rem;width:2rem;height:2rem;padding:0;border-radius:.55rem;background:var(--soft);color:var(--p);border:1px solid var(--bd);font-size:.9rem}
+  .ld .pc b{padding-right:1.9rem}
   .ld .pc.add{border-style:dashed;align-items:center;justify-content:center;text-align:center;color:var(--mut)}.ld .pc.add .pl{font-size:1.6rem;line-height:1;color:var(--p2)}
   .ld .ln{display:flex;align-items:center;gap:.5rem;padding:.65rem 0;border-bottom:1px solid var(--bd)}.ld .ln .n{flex:1;min-width:0;cursor:pointer}.ld .ln .n b{display:block;line-height:1.25}
   .ld .ln .un{display:inline-block;margin-top:.2rem;padding:.1rem .5rem;border-radius:99px;background:var(--soft);font-size:.82rem;font-weight:700;color:var(--p)}
   .ld .st{display:flex;align-items:center;border:1px solid var(--bd);border-radius:.7rem;overflow:hidden;flex:0 0 auto}.ld .st button{background:var(--soft);color:#111;padding:.45rem .75rem;border-radius:0;font-size:1.15rem}
   .ld .st input{width:3.6rem;border:0;border-radius:0;text-align:center;font-weight:800;padding:.4rem .1rem}
-  .ld .ln .x{flex:0 0 auto;width:2.2rem;height:2.2rem;padding:0;border-radius:50%;background:#fff;color:var(--mut);border:1px solid var(--bd);font-size:1rem}
+  .ld .ln2{padding:.6rem 0 .7rem;border-bottom:1px solid var(--bd)}.ld .ln2 .h{display:flex;gap:.5rem;align-items:flex-start}.ld .ln2 .n{flex:1;min-width:0;cursor:pointer}.ld .ln2 .n b{line-height:1.25}
+  .ld .ln2 .b{display:flex;gap:.5rem;align-items:center;margin-top:.45rem}
+  .ld select{font:inherit;padding:.55rem .6rem;border:1px solid var(--bd);border-radius:.7rem;background:#fff;color:#0b2748;font-weight:700}
+  .ld select.lu{flex:1;min-width:0;max-width:11rem}.ldm select.us{width:100%;font:inherit;font-size:1.05rem;font-weight:700;padding:.75rem .7rem;border:1px solid #d9e2ed;border-radius:.7rem;background:#fff;color:#0b2748}
+  .ld .ln2 .x,.ld .ln .x{flex:0 0 auto;width:2.2rem;height:2.2rem;padding:0;border-radius:50%;background:#fff;color:var(--mut);border:1px solid var(--bd);font-size:1rem}
   .ld .ln .x:active{background:#fde8e8;color:var(--red)}
   .ld .mut{color:var(--mut);font-size:.85rem}.ld .row{display:flex;gap:.5rem;align-items:center;margin-top:.6rem}.ld .row>*{flex:1}
   .ld .msg{padding:.6rem .7rem;border-radius:.6rem;margin:.5rem 0;background:#e7f7ee;color:#14532d}.ld .msg.err{background:#fde8e8;color:var(--red)}
@@ -65,6 +71,12 @@
   function idx(p) { const n = norm(p.TenSP), w = n.split(/[^a-z0-9]+/).filter(Boolean);
     return Object.assign({}, p, { _n: n, _w: w, _i: w.map(x => /^\d/.test(x) ? x : x[0]).join(''), _s: norm([p.MaSP, p.TenSP, p.NhomHang, p.ThuongHieu, p.MaVach].join(' ')) }); }
   const units = p => p ? [p.DonVi, ...(p.DonViQD && Number(p.TiLeQD) > 0 ? [p.DonViQD] : [])].filter(Boolean) : [];
+  // Ô xổ ĐVT: ĐVT của hàng trước (kèm quy đổi), rồi ĐVT thông dụng, cuối cùng "Khác…"
+  function uOpts(p, cur, short) {
+    const own = units(p), seen = new Set(own.map(norm)), rest = [...UNITS, 'Cuộn', 'Hộp', 'Cây', cur].filter(u => u && !seen.has(norm(u)) && (seen.add(norm(u)), true));
+    const o = u => `<option value="${esc(u)}" ${norm(u) === norm(cur) ? 'selected' : ''}>${esc(u)}${!short && p && isQD(p, u) ? ` (1 ${esc(p.DonVi)} = ${qs(p.TiLeQD)} ${esc(u)})` : ''}</option>`;
+    return (own.length ? `<optgroup label="ĐVT của hàng">${own.map(o).join('')}</optgroup><optgroup label="Khác">${rest.map(o).join('')}</optgroup>` : rest.map(o).join('')) + '<option value="__">Khác… (tự nhập)</option>';
+  }
   const isQD = (p, u) => !!(p && p.DonViQD && Number(p.TiLeQD) > 0 && norm(u) === norm(p.DonViQD) && norm(u) !== norm(p.DonVi));
   function rank(raw, list, freq, limit) {
     const qn = norm(raw).trim(), q = qn.split(/\s+/).filter(Boolean), qc = qn.replace(/\s+/g, '');
@@ -141,10 +153,10 @@
       const draw = () => {
         const list = rank(S.q, S.P.filter(p => !S.grp || p.NhomHang === S.grp), S.freq, 80);
         body.querySelector('#ldGrid').innerHTML = list.map(p => { const n = inCart(p.MaSP);
-          return `<div class="pc${n ? ' on' : ''}" data-ma="${esc(p.MaSP)}">${n ? `<span class="q">${qs(n)}</span>` : ''}<b>${esc(p.TenSP)}</b><div class="m">${esc(p.ThuongHieu || p.NhomHang || p.MaSP)}</div>
+          return `<div class="pc${n ? ' on' : ''}" data-ma="${esc(p.MaSP)}">${n ? `<span class="q">${qs(n)}</span>` : ''}<button class="ed" data-ed="${esc(p.MaSP)}" title="Chọn ĐVT / số lượng">✎</button><b>${esc(p.TenSP)}</b><div class="m">${esc(p.ThuongHieu || p.NhomHang || p.MaSP)}</div>
             <div class="u">${esc(units(p).join(' / '))}${isQD(p, p.DonViQD) ? ` <i>· 1 ${esc(p.DonVi)} = ${qs(p.TiLeQD)} ${esc(p.DonViQD)}</i>` : ''}</div>${p.TonKho != null ? `<div class="m">Tồn ${qs(p.TonKho)} ${esc(p.DonVi)}</div>` : ''}</div>`; }).join('') +
           `<div class="pc add" id="ldNew"><div class="pl">＋</div><div>${S.q ? 'Hàng “' + esc(S.q) + '”' : 'Hàng chưa có'}</div><div class="m">cửa hàng sẽ tạo mã</div></div>`;
-        body.querySelectorAll('.pc[data-ma]').forEach(c => c.onclick = () => openItem(prod(c.dataset.ma)));
+        body.querySelectorAll('.pc[data-ma]').forEach(c => c.onclick = e => { if (e.target.closest('[data-ed]')) return openItem(prod(c.dataset.ma)); quickAdd(prod(c.dataset.ma)); draw(); });
         body.querySelector('#ldNew').onclick = () => openCustom(S.q);
       };
       const drawSug = () => {
@@ -153,18 +165,27 @@
         sug.innerHTML = S.sug.map((p, i) => `<div class="it${i === S.sugI ? ' on' : ''}" data-i="${i}"><div><div class="t">${hl(p.TenSP, S.q)}</div><div class="d">${esc([p.MaSP, p.ThuongHieu].filter(Boolean).join(' · '))}${inCart(p.MaSP) ? ' · <b style="color:#2e9b5f">đã chọn ' + qs(inCart(p.MaSP)) + '</b>' : ''}</div></div><div class="u">${esc(units(p).join(' / '))}</div></div>`).join('') +
           `<div class="it" data-new="1"><div class="t">＋ Hàng chưa có: “${esc(S.q.trim())}”</div></div>`;
         sug.style.display = '';
-        sug.querySelectorAll('.it').forEach(it => { it.onmousedown = e => e.preventDefault(); it.onclick = () => { sug.style.display = 'none'; qi.blur(); it.dataset.new ? openCustom(S.q) : openItem(S.sug[it.dataset.i]); }; });
+        sug.querySelectorAll('.it').forEach(it => { it.onmousedown = e => e.preventDefault(); it.onclick = () => { sug.style.display = 'none'; qi.blur();
+          if (it.dataset.new) return openCustom(S.q); quickAdd(S.sug[it.dataset.i]); S.q = ''; qi.value = ''; x.style.display = 'none'; draw(); }; });
       };
       let t; qi.oninput = () => { S.q = qi.value; S.sugI = 0; x.style.display = S.q ? '' : 'none'; drawSug(); clearTimeout(t); t = setTimeout(draw, 120); };
       qi.onfocus = drawSug; qi.onblur = () => setTimeout(() => { sug.style.display = 'none'; }, 180);
       qi.onkeydown = e => {
         const n = S.sug.length;
         if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && n) { e.preventDefault(); S.sugI = (S.sugI + (e.key === 'ArrowDown' ? 1 : n - 1)) % n; drawSug(); }
-        else if (e.key === 'Enter') { const p = S.P.find(p => String(p.MaVach) === qi.value.trim()) || S.sug[S.sugI]; if (p) { e.preventDefault(); sug.style.display = 'none'; qi.blur(); openItem(p); } }
+        else if (e.key === 'Enter') { const p = S.P.find(p => String(p.MaVach) === qi.value.trim()) || S.sug[S.sugI]; if (p) { e.preventDefault(); sug.style.display = 'none'; quickAdd(p); S.q = ''; qi.value = ''; draw(); } }
         else if (e.key === 'Escape') sug.style.display = 'none';
       };
       x.onclick = () => { S.q = ''; qi.value = ''; x.style.display = 'none'; draw(); qi.focus(); };
       draw();
+    }
+    /* Chạm 1 lần: thêm ngay 1 ĐVT chính; sửa ĐVT / số lượng ở danh sách đơn hoặc nút ✎ */
+    function quickAdd(p) {
+      if (!p) return; const ex = S.cart.find(l => l.MaSP === p.MaSP && norm(l.DonVi) === norm(p.DonVi));
+      if (ex) ex.SoLuong = Math.round((ex.SoLuong + 1) * 1000) / 1000; else S.cart.push({ MaSP: p.MaSP, TenSP: p.TenSP, DonVi: p.DonVi, SoLuong: 1 });
+      S.freq[p.MaSP] = (S.freq[p.MaSP] || 0) + 1; try { localStorage.setItem('ld_freq', JSON.stringify(S.freq)); } catch (e) {}
+      save(); renderBar(); const t = el.querySelector('.tabs button[data-t="cart"]'); if (t) t.innerHTML = 'Đơn hàng<span class="bd">' + S.cart.length + '</span>';
+      msg('+1 ' + p.DonVi + ' ' + p.TenSP + ' · chạm tiếp để cộng, sửa SL/ĐVT ở thẻ Đơn hàng');
     }
     /* Bảng chọn ĐVT + số lượng (giống app bán hàng) */
     function sheet(html) {
@@ -176,21 +197,19 @@
     function openItem(p, li) {
       if (!p && li === undefined) return;
       const line = li !== undefined ? S.cart[li] : null; p = p || (line && prod(line.MaSP)) || null;
-      const us = p ? units(p) : [], cur = line ? line.DonVi : (p ? p.DonVi : 'Cái'), known = us.some(u => norm(u) === norm(cur));
-      const all = p ? us : UNITS, k2 = all.some(u => norm(u) === norm(cur));
+      const cur = line ? line.DonVi : (p ? p.DonVi : 'Cái');
       const m = sheet(`<h3>${esc(line ? line.TenSP : p.TenSP)}</h3><div class="mut">${p ? esc([p.MaSP, p.ThuongHieu].filter(Boolean).join(' · ')) + (p.TonKho != null ? ' · tồn ' + qs(p.TonKho) + ' ' + esc(p.DonVi) : '') : 'Hàng mới – cửa hàng sẽ tạo mã'}</div>
-        <label>Đơn vị tính</label><div class="uc" id="ldU">${all.map(u => `<button type="button" data-u="${esc(u)}" class="${norm(u) === norm(cur) ? 'on' : ''}">${esc(u)}</button>`).join('')}<button type="button" data-u="__" class="${k2 ? '' : 'on'}">Khác…</button></div>
-        <input id="ldUx" placeholder="Nhập đơn vị khác (VD: Cuộn, Hộp, Cây)" style="margin-top:.45rem;${k2 ? 'display:none' : ''}" value="${k2 ? '' : esc(cur)}">
+        <label>Đơn vị tính</label><select id="ldU" class="us">${uOpts(p, cur)}</select>
+        <input id="ldUx" placeholder="Nhập đơn vị khác (VD: Cuộn, Hộp, Cây)" style="margin-top:.45rem;display:none">
         <div class="hint" id="ldHint"></div>
         <label>Số lượng</label><div class="qt"><button type="button" data-d="-1">−</button><input id="ldQty" type="number" inputmode="decimal" step="any" min="0" value="${line ? line.SoLuong : 1}"><button type="button" data-d="1">+</button></div>
         <div class="qk" id="ldQk"></div>
         <div class="btns">${line ? '<button class="del" id="ldDel">Xoá</button>' : '<button class="s" id="ldCancel">Huỷ</button>'}<button class="ok" id="ldOk">${line ? 'Cập nhật' : 'Thêm vào đơn'}</button></div>`);
-      let unit = k2 ? cur : '__';
+      const sel = m.querySelector('#ldU'); let unit = sel.value;
       const q = m.querySelector('#ldQty'), ux = m.querySelector('#ldUx');
       const getU = () => unit === '__' ? (ux.value.trim() || 'Cái') : unit;
       const upd = () => {
         const v = Number(String(q.value).replace(',', '.')) || 0, u = getU();
-        m.querySelectorAll('#ldU button').forEach(b => b.classList.toggle('on', b.dataset.u === unit));
         ux.style.display = unit === '__' ? '' : 'none';
         let h = '';
         if (p && p.DonViQD && Number(p.TiLeQD) > 0) {
@@ -203,7 +222,7 @@
         m.querySelectorAll('#ldQk button').forEach(b => b.onclick = () => { q.value = b.dataset.n; upd(); });
         m.querySelector('#ldOk').disabled = !(v > 0);
       };
-      m.querySelectorAll('#ldU button').forEach(b => b.onclick = () => { unit = b.dataset.u; upd(); if (unit === '__') ux.focus(); });
+      sel.onchange = () => { unit = sel.value; upd(); if (unit === '__') ux.focus(); };
       m.querySelectorAll('.qt button').forEach(b => b.onclick = () => { q.value = Math.max(0, Math.round(((Number(q.value) || 0) + Number(b.dataset.d)) * 1000) / 1000); upd(); });
       q.oninput = upd; ux.oninput = upd; q.onfocus = () => q.select();
       m.querySelector('#ldOk').onclick = () => {
@@ -221,12 +240,12 @@
     function openCustom(name) {
       const m = sheet(`<h3>Hàng chưa có trong danh mục</h3><div class="mut">Cửa hàng sẽ tạo mã và điền giá khi xuất hoá đơn.</div>
         <label>Tên hàng</label><input id="ldCn" value="${esc(name || '')}" placeholder="VD: Van khoá 21 inox">
-        <label>Đơn vị tính</label><div class="uc" id="ldU">${UNITS.map((u, i) => `<button type="button" data-u="${u}" class="${i ? '' : 'on'}">${u}</button>`).join('')}<button type="button" data-u="__">Khác…</button></div>
+        <label>Đơn vị tính</label><select id="ldU" class="us">${uOpts(null, 'Cái')}</select>
         <input id="ldUx" placeholder="Nhập đơn vị khác" style="margin-top:.45rem;display:none">
         <label>Số lượng</label><div class="qt"><button type="button" data-d="-1">−</button><input id="ldQty" type="number" inputmode="decimal" step="any" value="1"><button type="button" data-d="1">+</button></div>
         <div class="btns"><button class="s" id="ldCancel">Huỷ</button><button class="ok" id="ldOk">Thêm vào đơn</button></div>`);
       let unit = 'Cái'; const ux = m.querySelector('#ldUx'), q = m.querySelector('#ldQty');
-      m.querySelectorAll('#ldU button').forEach(b => b.onclick = () => { unit = b.dataset.u; m.querySelectorAll('#ldU button').forEach(x => x.classList.toggle('on', x === b)); ux.style.display = unit === '__' ? '' : 'none'; if (unit === '__') ux.focus(); });
+      m.querySelector('#ldU').onchange = e => { unit = e.target.value; ux.style.display = unit === '__' ? '' : 'none'; if (unit === '__') ux.focus(); };
       m.querySelectorAll('.qt button').forEach(b => b.onclick = () => { q.value = Math.max(0, (Number(q.value) || 0) + Number(b.dataset.d)); });
       m.querySelector('#ldCancel').onclick = closeSheet;
       m.querySelector('#ldOk').onclick = () => { const t = m.querySelector('#ldCn').value.trim(), v = Number(String(q.value).replace(',', '.')) || 0, u = unit === '__' ? (ux.value.trim() || 'Cái') : unit;
@@ -237,15 +256,21 @@
       setTimeout(() => m.querySelector('#ldCn').focus(), 60);
     }
     function renderCart(body) {
-      body.innerHTML = `<div>${S.cart.map((l, i) => `<div class="ln"><div class="n" data-e="${i}"><b>${i + 1}. ${esc(l.TenSP)}</b><span class="un">${esc(l.DonVi)} ✎</span>${l.MaSP ? '' : ' <span class="mut">· hàng mới</span>'}</div>
-          <div class="st"><button data-d="-1" data-i="${i}">−</button><input data-q="${i}" type="number" inputmode="decimal" step="any" min="0" value="${l.SoLuong}"><button data-d="1" data-i="${i}">+</button></div>
-          <button class="x" data-x="${i}" title="Xoá hàng này">✕</button></div>`).join('') || '<div class="mut" style="padding:1rem 0">Chưa có hàng. Sang thẻ <b>Chọn hàng</b> để thêm.</div>'}</div>
+      body.innerHTML = `<div>${S.cart.map((l, i) => `<div class="ln2"><div class="h"><div class="n" data-e="${i}"><b>${i + 1}. ${esc(l.TenSP)}</b>${l.MaSP ? '' : ' <span class="mut">· hàng mới</span>'}</div>
+          <button class="x" data-x="${i}" title="Xoá hàng này">✕</button></div>
+          <div class="b"><select class="lu" data-u="${i}">${uOpts(l.MaSP ? prod(l.MaSP) : null, l.DonVi, true)}</select>
+          <div class="st"><button data-d="-1" data-i="${i}">−</button><input data-q="${i}" type="number" inputmode="decimal" step="any" min="0" value="${l.SoLuong}"><button data-d="1" data-i="${i}">+</button></div></div></div>`).join('') || '<div class="mut" style="padding:1rem 0">Chưa có hàng. Sang thẻ <b>Chọn hàng</b> để thêm.</div>'}</div>
         <textarea id="ldNote" rows="2" placeholder="Ghi chú (giao hàng, công trình…)" style="margin-top:.7rem">${esc(S.note || '')}</textarea>
         ${S.cart.length ? '<div class="row"><button class="s" id="ldClr">Xoá cả đơn</button></div>' : ''}`;
       body.querySelectorAll('.st button').forEach(b => b.onclick = () => { const l = S.cart[b.dataset.i]; const v = Math.round((l.SoLuong + Number(b.dataset.d)) * 1000) / 1000;
         if (v <= 0) { if (!confirm('Bỏ “' + l.TenSP + '” khỏi đơn?')) return; S.cart.splice(b.dataset.i, 1); } else l.SoLuong = v; save(); render(); });
       body.querySelectorAll('input[data-q]').forEach(inp => { inp.onfocus = () => inp.select(); inp.onchange = () => { const v = Math.round((Number(String(inp.value).replace(',', '.')) || 0) * 1000) / 1000;
         if (v > 0) { S.cart[inp.dataset.q].SoLuong = v; save(); } else msg('Số lượng phải lớn hơn 0 – bấm ✕ để xoá hàng', true); render(); S.tab = 'cart'; }; });
+      body.querySelectorAll('select[data-u]').forEach(s => s.onchange = () => { const l = S.cart[s.dataset.u]; let u = s.value;
+        if (u === '__') { u = (prompt('Nhập đơn vị tính:', '') || '').trim(); if (!u) return render(); }
+        l.DonVi = u; const d = S.cart.findIndex((x, j) => j !== +s.dataset.u && x.MaSP && x.MaSP === l.MaSP && norm(x.DonVi) === norm(u));
+        if (d >= 0) { S.cart[d].SoLuong = Math.round((S.cart[d].SoLuong + l.SoLuong) * 1000) / 1000; S.cart.splice(+s.dataset.u, 1); }
+        save(); render(); });
       body.querySelectorAll('button[data-x]').forEach(b => b.onclick = () => { const l = S.cart.splice(b.dataset.x, 1)[0]; save(); render(); msg('Đã xoá “' + l.TenSP + '”'); });
       body.querySelectorAll('[data-e]').forEach(n => n.onclick = () => { const l = S.cart[n.dataset.e]; openItem(l.MaSP ? prod(l.MaSP) : null, +n.dataset.e); });
       body.querySelector('#ldNote').oninput = e => { S.note = e.target.value; save(); };
