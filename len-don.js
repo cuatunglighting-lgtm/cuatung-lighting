@@ -74,7 +74,26 @@
   .ld .pc b{font-size:.93rem;font-weight:700;padding-right:0}.ld .pc .ok{margin-top:.25rem;font-size:.8rem;font-weight:800;color:var(--p2)}
   .ld .pc.add{min-height:3.7rem}.ld .pc.add .pl{font-size:1.2rem}
   .ldtop{display:flex;align-items:center;gap:.6rem;margin:.1rem 0 .55rem}.ldtop .ldback{flex:0 0 auto;width:2.6rem;height:2.6rem;border-radius:.8rem;border:1px solid #d9e2ed;background:#fff;color:#0b2748;font-size:1.3rem;font-weight:800;display:grid;place-items:center;padding:0;box-shadow:0 2px 8px rgba(18,55,95,.08)}
-  .ldtop b{font-size:1.25rem;letter-spacing:.02em;color:#0b2748}.ldtop span{color:#718096;font-size:.82rem;margin-left:auto;text-align:right;line-height:1.2}`;
+  .ldtop b{font-size:1.25rem;letter-spacing:.02em;color:#0b2748}.ldtop span{color:#718096;font-size:.82rem;margin-left:auto;text-align:right;line-height:1.2}
+  /* V11.0.19: Đơn đã gửi */
+  .ld .sd-bar{display:flex;align-items:center;justify-content:space-between;margin:.2rem 0 .4rem}.ld .sd-bar button{padding:.45rem .8rem;font-size:.9rem}
+  .ld .sd-sec{font-weight:800;color:#0b2748;margin:.9rem 0 .45rem;font-size:1rem}.ld .sd-sec span{display:inline-block;min-width:1.4rem;text-align:center;border-radius:99px;background:#eef3f9;padding:0 .4rem;font-size:.85rem;margin-left:.2rem}
+  .ld .sd{background:#fff;border:1px solid var(--bd);border-left:5px solid #f0b429;border-radius:14px;padding:.7rem .8rem;margin-bottom:.55rem;cursor:pointer;box-shadow:0 4px 14px rgba(18,55,95,.06)}
+  .ld .sd.seen{border-left-color:#3b82f6}.ld .sd.done{border-left-color:#2e9b5f;opacity:.92}.ld .sd:active{transform:scale(.99)}
+  .ld .sd-top{display:flex;gap:.5rem;align-items:center;justify-content:space-between}.ld .sd-top b{font-size:1.05rem;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sd-st{flex:0 0 auto;font-size:.78rem;font-weight:800;padding:.15rem .55rem;border-radius:99px;background:#fff4d6;color:#8a5a00}.sd-st.seen{background:#e3eeff;color:#1d4ed8}.sd-st.done{background:#e7f7ee;color:#166534}
+  .ld .sd-li{margin-top:.3rem;font-size:.9rem;line-height:1.4;color:#334155}.ld .sd-li b{color:#0b2748}
+  .ld .sd-act{margin-top:.35rem;font-size:.82rem;font-weight:800;color:#b7791f}
+  .ld .empty-sd{text-align:center;color:var(--mut);padding:2rem 1rem;line-height:1.6}
+  .ldm .sd-h h3{margin-bottom:.35rem}.ldm .sd-h .sd-st{display:inline-block;font-size:.85rem;margin-bottom:.3rem}
+  .ldm .sd-note{background:#f7f9fc;border-radius:.6rem;padding:.5rem .65rem;margin:.5rem 0;font-size:.92rem}
+  .ldm .sd-items{margin:.6rem 0;border:1px solid #e3e9f1;border-radius:.8rem;overflow:hidden}
+  .ldm .sd-it{display:flex;gap:.55rem;align-items:center;padding:.6rem .7rem;border-top:1px solid #eef2f7}.ldm .sd-it:first-child{border-top:0}
+  .ldm .sd-it .i{flex:0 0 1.5rem;height:1.5rem;border-radius:50%;background:#eef3f9;color:#0b2748;font-size:.78rem;font-weight:800;display:grid;place-items:center}
+  .ldm .sd-it .t{flex:1;min-width:0;line-height:1.3}.ldm .sd-it b{white-space:nowrap;color:#0b2748;font-size:1.02rem}
+  .ldm .sd-lock{background:#f1f5f9;border-radius:.7rem;padding:.65rem .75rem;font-size:.92rem;font-weight:600;color:#334155;margin:.4rem 0}
+  .ldm .row{display:flex;gap:.5rem;margin-top:.6rem}.ldm .row>*{flex:1}.ldm button.dl{color:#d93636;border-color:#f3c4c4;background:#fff5f5}
+`;
   const norm = s => String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const qs = n => (Math.round(Number(n) * 1000) / 1000).toLocaleString('vi-VN', { maximumFractionDigits: 3 });
@@ -328,20 +347,58 @@
         reset(); S.tab = 'mine'; render(); msg((upd ? '✅ Đã cập nhật đơn ' : '✅ Đã gửi đơn ') + r.MaNhap + ' về cửa hàng');
       } catch (e) { msg(e.message || String(e), true); btn.disabled = false; btn.textContent = S.editId ? 'Cập nhật đơn' : 'Gửi đơn'; }
     }
-    async function renderMine(body) {
-      body.innerHTML = '<div class="mut">Đang tải…</div>';
-      try { const L = await call('bhMyDrafts', {});
-        body.innerHTML = (L.map((d, i) => `<div class="ln"><div class="n"><b>${esc(d.MaNhap)} · ${esc(d.TenKH)}</b><div class="mut">${d.SoDong} mặt hàng · ${new Date(d.CapNhat).toLocaleString('vi-VN')}</div>
-          <div class="mut">${d.items.map(x => esc(x.TenSP) + ' × ' + qs(x.SoLuong) + ' ' + esc(x.DonVi || '')).join(', ')}</div></div>
-          <button class="s" data-i="${i}" style="flex:0 0 auto">Sửa</button></div>`).join('') || '<div class="mut">Không còn đơn chờ. Đơn đã được cửa hàng xuất hoá đơn sẽ tự biến mất khỏi danh sách.</div>');
-        body.querySelectorAll('button[data-i]').forEach(b => b.onclick = () => {
-          const d = L[b.dataset.i];
-          if (S.cart.length && !S.editId && !confirm('Đơn đang lên dở sẽ bị thay bằng đơn ' + d.MaNhap + '. Tiếp tục?')) return;
-          S.editId = d.MaNhap; S.cart = d.items.map(x => ({ MaSP: x.MaSP, TenSP: x.TenSP, DonVi: x.DonVi, SoLuong: x.SoLuong }));
-          S.kh = d.MaKH && S.cat ? S.cat.customers.find(c => c.MaKH === d.MaKH) || null : null; S.newKh = null; S.note = d.GhiChu || '';
-          save(); S.tab = 'cart'; render(); msg('Đang sửa đơn ' + d.MaNhap);
-        });
-      } catch (e) { body.innerHTML = `<div class="msg err">${esc(e.message)}</div>`; }
+    /* ===== ĐƠN ĐÃ GỬI: xem lại · sửa / huỷ khi cửa hàng CHƯA xem · lịch sử đã xuất hoá đơn 30 ngày ===== */
+    const fdt = t => { const d = new Date(t); return isNaN(d) ? '' : d.toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }); };
+    const stOf = d => d.MaDon ? { k: 'done', t: '✅ Đã xuất hoá đơn ' + d.MaDon } : d.Seen ? { k: 'seen', t: '👀 Cửa hàng đã xem · đang xử lý' } : { k: 'wait', t: '🕓 Chờ cửa hàng xem · sửa được' };
+    const itemsTxt = (d, max) => { const a = (d.items || []).map(x => esc(x.TenSP) + ' <b>× ' + qs(x.SoLuong) + ' ' + esc(x.DonVi || '') + '</b>'); return a.slice(0, max).join(' · ') + (a.length > max ? ' · …' : ''); };
+    function editSent(d) {
+      if (S.cart.length && S.editId !== d.MaNhap && !confirm('Đơn đang lên dở sẽ bị thay bằng đơn ' + d.MaNhap + '. Tiếp tục?')) return;
+      closeSheet();
+      S.editId = d.MaNhap; S.cart = d.items.map(x => ({ MaSP: x.MaSP, TenSP: x.TenSP, DonVi: x.DonVi, SoLuong: x.SoLuong }));
+      S.kh = d.MaKH && S.cat ? S.cat.customers.find(c => c.MaKH === d.MaKH) || null : null;
+      S.newKh = !d.MaKH && /^Khách mới: /.test(d.TenKH || '') ? { ten: d.TenKH.replace(/^Khách mới: /, ''), sdt: '' } : null;
+      S.note = String(d.GhiChu || '').split(' | ').filter(x => !/^Khách mới: /.test(x)).join(' | ');
+      save(); S.tab = 'cart'; render(); window.scrollTo({ top: 0 }); msg('✎ Đang sửa đơn ' + d.MaNhap + ' – sửa xong bấm Cập nhật đơn');
+    }
+    async function cancelSent(d) {
+      if (!confirm('Huỷ đơn ' + d.MaNhap + ' (' + d.TenKH + ')? Cửa hàng sẽ không nhận đơn này nữa.')) return;
+      const b = document.getElementById('ldCancel'); if (b) { b.disabled = true; b.textContent = 'Đang huỷ…'; }
+      try { await call('bhCancelDraft', { MaNhap: d.MaNhap }); closeSheet(); if (S.editId === d.MaNhap) reset(); S.tab = 'mine'; render(); msg('🗑 Đã huỷ đơn ' + d.MaNhap); }
+      catch (e) { closeSheet(); msg(e.message || String(e), true); renderMine(el.querySelector('#ldBody'), true); }
+    }
+    function openSent(d) {
+      const st = stOf(d);
+      sheet(`<div class="sd-h"><h3>${esc(d.MaNhap || d.MaDon)} · ${esc(d.TenKH)}</h3><span class="sd-st ${st.k}">${st.t}</span>
+        <div class="mut">${d.MaDon ? 'Xuất hoá đơn lúc ' : 'Gửi lúc '}${esc(fdt(d.MaDon ? d.ThoiGian : d.ThoiGian || d.CapNhat))}${!d.MaDon && d.CapNhat && d.CapNhat !== d.ThoiGian ? ' · sửa lúc ' + esc(fdt(d.CapNhat)) : ''}</div></div>
+        ${d.GhiChu ? `<div class="sd-note">📝 ${esc(d.GhiChu)}</div>` : ''}
+        <div class="sd-items">${(d.items || []).map((x, i) => `<div class="sd-it"><span class="i">${i + 1}</span><span class="t">${esc(x.TenSP)}</span><b>${qs(x.SoLuong)} ${esc(x.DonVi || '')}</b></div>`).join('')}</div>
+        ${st.k === 'wait' ? `<div class="row"><button class="s dl" id="ldCancel">Huỷ đơn</button><button id="ldEdit" style="flex:2">✎ Sửa đơn</button></div>`
+          : `<div class="sd-lock">${st.k === 'seen' ? '🔒 Cửa hàng đã xem đơn này nên không sửa / huỷ được nữa. Cần đổi gì hãy gọi cửa hàng.' : '🔒 Đơn đã thành hoá đơn – chỉ xem lại.'}</div>`}
+        <div class="row"><button class="s" id="ldClose">Đóng</button></div>`);
+      document.getElementById('ldClose').onclick = closeSheet;
+      const e = document.getElementById('ldEdit'); if (e) e.onclick = () => editSent(d);
+      const c = document.getElementById('ldCancel'); if (c) c.onclick = () => cancelSent(d);
+    }
+    async function renderMine(body, fresh) {
+      let cached = null; try { cached = JSON.parse(localStorage.getItem('ld_sent') || 'null'); } catch (e) {}
+      const draw = (r, loading) => {
+        const list = Array.isArray(r) ? r : (r.list || []), done = Array.isArray(r) ? [] : (r.done || []);
+        const wait = list.filter(d => !d.Seen), seen = list.filter(d => d.Seen);
+        const card = d => { const st = stOf(d); return `<div class="sd ${st.k}" data-k="${esc(d.MaNhap || d.MaDon)}"><div class="sd-top"><b>${esc(d.TenKH)}</b><span class="sd-st ${st.k}">${st.k === 'wait' ? 'Chờ xem' : st.k === 'seen' ? 'Đã xem' : 'Đã xuất HĐ'}</span></div>
+          <div class="mut">${esc(d.MaNhap || '')}${d.MaDon ? ' → ' + esc(d.MaDon) : ''} · ${(d.items || []).length} mặt hàng · ${esc(fdt(d.MaDon ? d.ThoiGian : d.CapNhat))}</div>
+          <div class="sd-li">${itemsTxt(d, 3)}</div>${st.k === 'wait' ? '<div class="sd-act">✎ Chạm để xem · sửa · huỷ</div>' : ''}</div>`; };
+        const sec = (t, a, note) => a.length ? `<div class="sd-sec">${t} <span>${a.length}</span></div>${note ? `<div class="mut" style="margin:-.2rem 0 .4rem">${note}</div>` : ''}${a.map(card).join('')}` : '';
+        body.innerHTML = `<div class="sd-bar"><span class="mut">${loading ? 'Đang cập nhật…' : 'Đơn bạn đã gửi về cửa hàng'}</span><button class="s" id="ldRf">⟳ Tải lại</button></div>`
+          + (sec('🕓 Chờ cửa hàng xem', wait, 'Còn sửa / huỷ được cho tới khi cửa hàng xem đơn.') + sec('👀 Cửa hàng đã xem – đang xử lý', seen) + sec('✅ Đã xuất hoá đơn (30 ngày)', done)
+            || '<div class="empty-sd">Chưa có đơn nào.<br>Đơn bạn gửi sẽ hiện ở đây để xem lại.</div>');
+        const all = list.concat(done);
+        body.querySelectorAll('.sd[data-k]').forEach(c => c.onclick = () => { const d = all.find(x => (x.MaNhap || x.MaDon) === c.dataset.k); if (d) openSent(d); });
+        body.querySelector('#ldRf').onclick = () => renderMine(body, true);
+      };
+      if (cached) draw(cached, true); else body.innerHTML = '<div class="mut">Đang tải…</div>';
+      try { const r = await call('bhMyDrafts', {}); try { localStorage.setItem('ld_sent', JSON.stringify(r)); } catch (e) {}
+        if (S.tab === 'mine' && body.isConnected) draw(r, false); }
+      catch (e) { if (body.isConnected) { if (cached) draw(cached, false); body.insertAdjacentHTML('afterbegin', `<div class="msg err">${esc(e.message)}</div>`); } }
     }
     render();
     call('bhCatalog', {}).then(c => { setCat(c); try { localStorage.setItem('ld_cat', JSON.stringify(c)); } catch (e) {} if (S.tab === 'pick' && !document.getElementById('ldModal')) render(); })

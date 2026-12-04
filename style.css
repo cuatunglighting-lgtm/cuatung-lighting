@@ -612,3 +612,23 @@ button.avatar{border:0;padding:0;cursor:pointer;font-family:inherit}
 #fgSheet .sheet-actions{flex-wrap:wrap}#fgSheet #fgOk{flex:1 1 100%;order:-1}.acct-mail{margin:10px 0}.acct-mail-row{display:flex;gap:8px;align-items:center}.acct-mail-row input{flex:1;min-width:0}
 html.rpt-only .topbar,html.rpt-only .sb-fill,html.rpt-only #installBanner,html.rpt-only [data-mk],html.rpt-only [data-mkedit],html.rpt-only .btn-mk,html.rpt-only [onclick^="enablePush"]{display:none!important}
 html.rpt-only{--tbh:0px}html.rpt-only body{padding-top:0}
+
+/* V11.0.19 CÀI ĐẶT tài khoản */
+.top-set{color:#0b2748}.top-set svg{transition:transform .3s}.top-set:active svg{transform:rotate(60deg)}
+.set-sheet{padding-top:14px}.set-hd{display:flex;align-items:center;justify-content:space-between}.set-hd h3{margin:0;font-size:20px;color:var(--navy,#0b2748)}
+.set-x{width:40px;height:40px;border:0;border-radius:50%;background:#eef3f9;color:#0b2748;font-size:18px;font-weight:900;cursor:pointer}
+.set-me{display:flex;align-items:center;gap:12px;margin:12px 0 10px;padding:12px;border-radius:16px;background:linear-gradient(135deg,#0b2748,#1d4f87);color:#fff}
+.set-me b{display:block;font-size:17px}.set-me small{opacity:.85;font-weight:700}
+.set-av{width:48px;height:48px;border-radius:50%;background:#fff;color:#0b2748;display:grid;place-items:center;font-weight:900;font-size:17px;flex:0 0 auto}
+.set-list{border:1px solid var(--line,#d9e2ed);border-radius:16px;overflow:hidden;background:#fff}
+.set-row{display:flex;align-items:center;gap:12px;width:100%;padding:13px 12px;border:0;border-top:1px solid #edf1f5;background:#fff;text-align:left;font:inherit;color:inherit}
+.set-row:first-child{border-top:0}.set-row.tap{cursor:pointer}.set-row.tap:active{background:#f5f8fb}
+.set-row.col{flex-direction:column;align-items:stretch;gap:8px}.set-rowin{display:flex;align-items:center;gap:12px}
+.set-ic{width:40px;height:40px;border-radius:12px;background:#eef3f9;color:#0b2748;display:grid;place-items:center;flex:0 0 auto}.set-ic svg{width:22px;height:22px}
+.set-tx{flex:1;min-width:0}.set-tx b{display:block;font-size:16px;color:#0b2748}.set-tx small{display:block;color:var(--muted,#718096);font-weight:600;font-size:12.5px;line-height:1.35;margin-top:2px}
+.set-go{font-size:24px;color:#a0aec0;font-weight:700}
+.set-st{flex:0 0 auto;font-size:13px;font-weight:800;padding:5px 10px;border-radius:99px;white-space:nowrap}.set-st.on{background:#e7f7ee;color:#166534}.set-st.warn{background:#fde8e8;color:#b91c1c}.set-st.off{background:#f1f5f9;color:#64748b}
+.set-row .btn.sm{flex:0 0 auto;min-width:74px}
+.set-row.danger .set-ic{background:#fde8e8;color:#d93636}.set-row.danger b{color:#d93636}
+.set-sheet .acct-mail-row{display:flex;gap:8px}.set-sheet .acct-mail-row input{flex:1;min-width:0}
+.set-ver{text-align:center;color:var(--muted,#718096);font-size:12px;margin-top:10px;font-weight:700}
