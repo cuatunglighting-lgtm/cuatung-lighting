@@ -61,7 +61,20 @@
   .ldm .qt input{text-align:center;font-size:1.7rem;font-weight:800;min-height:3.5rem}
   .ldm .qk{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.5rem}.ldm .qk button{flex:1 1 3rem;padding:.5rem;background:#eef3f9;color:#0b2748;border:1px solid #d9e2ed}
   .ldm .btns{display:flex;gap:.5rem;margin-top:1rem}.ldm .btns button{flex:1;padding:.85rem}.ldm .btns .ok{flex:2;background:#2e9b5f}.ldm .btns .del{background:#d93636}
-  .ldm .li{display:flex;justify-content:space-between;gap:.5rem;padding:.65rem .3rem;border-bottom:1px solid #e5ebf2;cursor:pointer}.ldm .li:hover{background:#eef3f9}`;
+  .ldm .li{display:flex;justify-content:space-between;gap:.5rem;padding:.65rem .3rem;border-bottom:1px solid #e5ebf2;cursor:pointer}.ldm .li:hover{background:#eef3f9}
+  /* V11.0.18: giao diện gọn – phần trên thấp, thẻ hàng nhỏ, chạm hàng → chọn ĐVT + số lượng */
+  .ld .kh{padding:.45rem .6rem;gap:.55rem;border-radius:12px}.ld .kh .av{width:2.2rem;height:2.2rem;font-size:.85rem}
+  .ld .kh b{font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ld .kh .mut{font-size:.78rem;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ld .kh .ch{font-size:.98rem;padding:.4rem .65rem}
+  .ld .tabs{margin:.5rem 0 .45rem;padding:.2rem}.ld .tabs button{padding:.42rem .2rem;font-size:.92rem}
+  .ld .srch input{min-height:2.7rem;padding-top:.5rem;padding-bottom:.5rem}
+  .ld .grp{padding:.45rem 0 0;gap:.3rem}.ld .grp button{padding:.3rem .65rem;font-size:.82rem;border-radius:99px}
+  .ld .grid{grid-template-columns:repeat(auto-fill,minmax(8.6rem,1fr));gap:.45rem;margin-top:.45rem}
+  .ld .pc{min-height:3.7rem;padding:.55rem .6rem;border-radius:11px;justify-content:center;box-shadow:0 2px 8px rgba(18,55,95,.05)}
+  .ld .pc b{font-size:.93rem;font-weight:700;padding-right:0}.ld .pc .ok{margin-top:.25rem;font-size:.8rem;font-weight:800;color:var(--p2)}
+  .ld .pc.add{min-height:3.7rem}.ld .pc.add .pl{font-size:1.2rem}
+  .ldtop{display:flex;align-items:center;gap:.6rem;margin:.1rem 0 .55rem}.ldtop .ldback{flex:0 0 auto;width:2.6rem;height:2.6rem;border-radius:.8rem;border:1px solid #d9e2ed;background:#fff;color:#0b2748;font-size:1.3rem;font-weight:800;display:grid;place-items:center;padding:0;box-shadow:0 2px 8px rgba(18,55,95,.08)}
+  .ldtop b{font-size:1.25rem;letter-spacing:.02em;color:#0b2748}.ldtop span{color:#718096;font-size:.82rem;margin-left:auto;text-align:right;line-height:1.2}`;
   const norm = s => String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const qs = n => (Math.round(Number(n) * 1000) / 1000).toLocaleString('vi-VN', { maximumFractionDigits: 3 });
@@ -114,14 +127,14 @@
     el.classList.add('ld');
     const msg = (t, err) => { const m = el.querySelector('#ldMsg'); if (m) { m.className = 'msg' + (err ? ' err' : ''); m.textContent = t; m.style.display = t ? '' : 'none'; } };
     const khName = () => S.kh ? S.kh.TenKH : S.newKh ? 'Khách mới: ' + S.newKh.ten : 'Khách lẻ';
-    const khSub = () => S.kh ? (S.kh.SoDienThoai || 'Khách quen') : S.newKh ? (S.newKh.sdt || 'sẽ tạo khi cửa hàng xuất hoá đơn') : 'Mặc định – chạm để chọn khách';
+    const khSub = () => S.kh ? (S.kh.SoDienThoai || 'Khách quen') : S.newKh ? (S.newKh.sdt || 'khách mới') : 'Mặc định';
     const khAv = () => { const n = S.kh ? S.kh.TenKH : S.newKh ? S.newKh.ten : ''; return n ? n.trim().split(/\s+/).slice(-2).map(w => w[0]).join('').toUpperCase() : 'KL'; };
 
     function render() {
       const n = S.cart.length;
-      el.innerHTML = `<div class="kh" id="ldKh"><div class="av">${esc(khAv())}</div><div class="n"><b>${esc(khName())}</b><span class="mut">${esc(khSub())}</span></div><span class="ch">Chọn khách ›</span></div>
+      el.innerHTML = `<div class="kh" id="ldKh"><div class="av">${esc(khAv())}</div><div class="n"><b>${esc(khName())}</b><span class="mut">${esc(khSub())}</span></div><span class="ch">${S.kh || S.newKh ? 'Đổi khách ›' : 'Chọn khách ›'}</span></div>
         ${S.editId ? `<div class="msg">✎ Đang sửa đơn <b>${esc(S.editId)}</b>. <a href="#" id="ldStop">Bỏ sửa</a></div>` : ''}
-        <div class="tabs"><button data-t="pick" class="${S.tab === 'pick' ? 'on' : ''}">Chọn hàng</button><button data-t="cart" class="${S.tab === 'cart' ? 'on' : ''}">Đơn hàng${n ? `<span class="bd">${n}</span>` : ''}</button><button data-t="mine" class="${S.tab === 'mine' ? 'on' : ''}">Đơn đã gửi</button></div>
+        <div class="tabs"><button data-t="pick" class="${S.tab === 'pick' ? 'on' : ''}">Chọn hàng</button><button data-t="cart" class="${S.tab === 'cart' ? 'on' : ''}">Đơn hàng${n ? `<span class="bd">${n}</span>` : ''}</button><button data-t="mine" class="${S.tab === 'mine' ? 'on' : ''}">Đã gửi</button></div>
         <div id="ldMsg" class="msg" style="display:none"></div><div id="ldBody"></div>`;
       el.querySelector('#ldKh').onclick = pickKh;
       if (S.editId) el.querySelector('#ldStop').onclick = e => { e.preventDefault(); reset(); render(); };
@@ -154,10 +167,11 @@
       const draw = () => {
         const list = rank(S.q, S.P.filter(p => !S.grp || p.NhomHang === S.grp), S.freq, 80);
         body.querySelector('#ldGrid').innerHTML = list.map(p => { const n = inCart(p.MaSP);
-          return `<div class="pc${n ? ' on' : ''}" data-ma="${esc(p.MaSP)}">${n ? `<span class="q">${qs(n)}</span>` : ''}<button class="ed" data-ed="${esc(p.MaSP)}" title="Chọn ĐVT / số lượng">✎</button><b>${esc(p.TenSP)}</b><div class="m">${esc(p.ThuongHieu || p.NhomHang || p.MaSP)}</div>
-            <div class="u">${esc(units(p).join(' / '))}${isQD(p, p.DonViQD) ? ` <i>· ${esc(Number(p.TiLeQD) >= 1 ? '1 ' + p.DonVi + ' = ' + qs(p.TiLeQD) + ' ' + p.DonViQD : '1 ' + p.DonViQD + ' = ' + qs(Math.round(1 / p.TiLeQD * 1e4) / 1e4) + ' ' + p.DonVi)}</i>` : ''}</div>${p.TonKho != null ? `<div class="m">Tồn ${qs(p.TonKho)} ${esc(p.DonVi)}</div>` : ''}</div>`; }).join('') +
-          `<div class="pc add" id="ldNew"><div class="pl">＋</div><div>${S.q ? 'Hàng “' + esc(S.q) + '”' : 'Hàng chưa có'}</div><div class="m">cửa hàng sẽ tạo mã</div></div>`;
-        body.querySelectorAll('.pc[data-ma]').forEach(c => c.onclick = e => { if (e.target.closest('[data-ed]')) return openItem(prod(c.dataset.ma)); quickAdd(prod(c.dataset.ma)); draw(); });
+          const got = S.cart.filter(l => l.MaSP === p.MaSP).map(l => qs(l.SoLuong) + ' ' + l.DonVi).join(' + ');
+          return `<div class="pc${n ? ' on' : ''}" data-ma="${esc(p.MaSP)}"><b>${esc(p.TenSP)}</b>${got ? `<div class="ok">✓ ${esc(got)}</div>` : ''}</div>`; }).join('') +
+          `<div class="pc add" id="ldNew"><div class="pl">＋</div><div class="m">${S.q ? 'Hàng “' + esc(S.q) + '”' : 'Hàng chưa có'}</div></div>`;
+        // Chạm hàng → bảng chọn ĐVT + số lượng (giống app bán hàng)
+        body.querySelectorAll('.pc[data-ma]').forEach(c => c.onclick = () => openItem(prod(c.dataset.ma)));
         body.querySelector('#ldNew').onclick = () => openCustom(S.q);
       };
       const drawSug = () => {
@@ -167,14 +181,14 @@
           `<div class="it" data-new="1"><div class="t">＋ Hàng chưa có: “${esc(S.q.trim())}”</div></div>`;
         sug.style.display = '';
         sug.querySelectorAll('.it').forEach(it => { it.onmousedown = e => e.preventDefault(); it.onclick = () => { sug.style.display = 'none'; qi.blur();
-          if (it.dataset.new) return openCustom(S.q); quickAdd(S.sug[it.dataset.i]); S.q = ''; qi.value = ''; x.style.display = 'none'; draw(); }; });
+          if (it.dataset.new) return openCustom(S.q); const p = S.sug[it.dataset.i]; S.q = ''; qi.value = ''; x.style.display = 'none'; draw(); openItem(p); }; });
       };
       let t; qi.oninput = () => { S.q = qi.value; S.sugI = 0; x.style.display = S.q ? '' : 'none'; drawSug(); clearTimeout(t); t = setTimeout(draw, 120); };
       qi.onfocus = drawSug; qi.onblur = () => setTimeout(() => { sug.style.display = 'none'; }, 180);
       qi.onkeydown = e => {
         const n = S.sug.length;
         if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && n) { e.preventDefault(); S.sugI = (S.sugI + (e.key === 'ArrowDown' ? 1 : n - 1)) % n; drawSug(); }
-        else if (e.key === 'Enter') { const p = S.P.find(p => String(p.MaVach) === qi.value.trim()) || S.sug[S.sugI]; if (p) { e.preventDefault(); sug.style.display = 'none'; quickAdd(p); S.q = ''; qi.value = ''; draw(); } }
+        else if (e.key === 'Enter') { const bc = S.P.find(p => String(p.MaVach) === qi.value.trim()), p = bc || S.sug[S.sugI]; if (p) { e.preventDefault(); sug.style.display = 'none'; S.q = ''; qi.value = ''; qi.blur(); draw(); if (bc) quickAdd(p); else openItem(p); } }
         else if (e.key === 'Escape') sug.style.display = 'none';
       };
       x.onclick = () => { S.q = ''; qi.value = ''; x.style.display = 'none'; draw(); qi.focus(); };
@@ -186,7 +200,7 @@
       if (ex) ex.SoLuong = Math.round((ex.SoLuong + 1) * 1000) / 1000; else S.cart.push({ MaSP: p.MaSP, TenSP: p.TenSP, DonVi: p.DonVi, SoLuong: 1 });
       S.freq[p.MaSP] = (S.freq[p.MaSP] || 0) + 1; try { localStorage.setItem('ld_freq', JSON.stringify(S.freq)); } catch (e) {}
       save(); renderBar(); const t = el.querySelector('.tabs button[data-t="cart"]'); if (t) t.innerHTML = 'Đơn hàng<span class="bd">' + S.cart.length + '</span>';
-      msg('+1 ' + p.DonVi + ' ' + p.TenSP + ' · chạm tiếp để cộng, sửa SL/ĐVT ở thẻ Đơn hàng');
+      msg('+1 ' + p.DonVi + ' ' + p.TenSP);
     }
     /* Bảng chọn ĐVT + số lượng (giống app bán hàng) */
     function sheet(html) {
