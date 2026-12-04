@@ -65,7 +65,7 @@
   const norm = s => String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const qs = n => (Math.round(Number(n) * 1000) / 1000).toLocaleString('vi-VN', { maximumFractionDigits: 3 });
-  const UNITS = ['Cái', 'M', 'Ống', 'Kg', 'Bộ'];
+  const UNITS = ['Cái', 'M', 'Ống', 'Kg', 'Lạng', 'Bộ', 'Con'];
   const ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
   // Chỉ mục tìm kiếm: không dấu, từng từ, chữ cái đầu ("Ống PVC Bình Minh 27" -> "opbm27")
   function idx(p) { const n = norm(p.TenSP), w = n.split(/[^a-z0-9]+/).filter(Boolean);
@@ -155,7 +155,7 @@
         const list = rank(S.q, S.P.filter(p => !S.grp || p.NhomHang === S.grp), S.freq, 80);
         body.querySelector('#ldGrid').innerHTML = list.map(p => { const n = inCart(p.MaSP);
           return `<div class="pc${n ? ' on' : ''}" data-ma="${esc(p.MaSP)}">${n ? `<span class="q">${qs(n)}</span>` : ''}<button class="ed" data-ed="${esc(p.MaSP)}" title="Chọn ĐVT / số lượng">✎</button><b>${esc(p.TenSP)}</b><div class="m">${esc(p.ThuongHieu || p.NhomHang || p.MaSP)}</div>
-            <div class="u">${esc(units(p).join(' / '))}${isQD(p, p.DonViQD) ? ` <i>· 1 ${esc(p.DonVi)} = ${qs(p.TiLeQD)} ${esc(p.DonViQD)}</i>` : ''}</div>${p.TonKho != null ? `<div class="m">Tồn ${qs(p.TonKho)} ${esc(p.DonVi)}</div>` : ''}</div>`; }).join('') +
+            <div class="u">${esc(units(p).join(' / '))}${isQD(p, p.DonViQD) ? ` <i>· ${esc(Number(p.TiLeQD) >= 1 ? '1 ' + p.DonVi + ' = ' + qs(p.TiLeQD) + ' ' + p.DonViQD : '1 ' + p.DonViQD + ' = ' + qs(Math.round(1 / p.TiLeQD * 1e4) / 1e4) + ' ' + p.DonVi)}</i>` : ''}</div>${p.TonKho != null ? `<div class="m">Tồn ${qs(p.TonKho)} ${esc(p.DonVi)}</div>` : ''}</div>`; }).join('') +
           `<div class="pc add" id="ldNew"><div class="pl">＋</div><div>${S.q ? 'Hàng “' + esc(S.q) + '”' : 'Hàng chưa có'}</div><div class="m">cửa hàng sẽ tạo mã</div></div>`;
         body.querySelectorAll('.pc[data-ma]').forEach(c => c.onclick = e => { if (e.target.closest('[data-ed]')) return openItem(prod(c.dataset.ma)); quickAdd(prod(c.dataset.ma)); draw(); });
         body.querySelector('#ldNew').onclick = () => openCustom(S.q);
@@ -201,7 +201,7 @@
       const cur = line ? line.DonVi : (p ? p.DonVi : 'Cái');
       const m = sheet(`<h3>${esc(line ? line.TenSP : p.TenSP)}</h3><div class="mut">${p ? esc([p.MaSP, p.ThuongHieu].filter(Boolean).join(' · ')) + (p.TonKho != null ? ' · tồn ' + qs(p.TonKho) + ' ' + esc(p.DonVi) : '') : 'Hàng mới – cửa hàng sẽ tạo mã'}</div>
         <label>Đơn vị tính</label><select id="ldU" class="us">${uOpts(p, cur)}</select>
-        <input id="ldUx" placeholder="Nhập đơn vị khác (VD: Cuộn, Hộp, Cây)" style="margin-top:.45rem;display:none">
+        <input id="ldUx" value="${p && !units(p).some(x => norm(x) === norm(cur)) ? esc(cur) : ''}" placeholder="Nhập đơn vị khác (VD: Cuộn, Hộp, Cây)" style="margin-top:.45rem;display:none">
         <div class="hint" id="ldHint"></div>
         <label>Số lượng</label><div class="qt"><button type="button" data-d="-1">−</button><input id="ldQty" type="number" inputmode="decimal" step="any" min="0" value="${line ? line.SoLuong : 1}"><button type="button" data-d="1">+</button></div>
         <div class="qk" id="ldQk"></div>
@@ -268,7 +268,13 @@
       body.querySelectorAll('input[data-q]').forEach(inp => { inp.onfocus = () => inp.select(); inp.onchange = () => { const v = Math.round((Number(String(inp.value).replace(',', '.')) || 0) * 1000) / 1000;
         if (v > 0) { S.cart[inp.dataset.q].SoLuong = v; save(); } else msg('Số lượng phải lớn hơn 0 – bấm ✕ để xoá hàng', true); render(); S.tab = 'cart'; }; });
       body.querySelectorAll('select[data-u]').forEach(s => s.onchange = () => { const l = S.cart[s.dataset.u]; let u = s.value;
-        if (u === '__') { u = (prompt('Nhập đơn vị tính:', '') || '').trim(); if (!u) return render(); }
+        if (u === '__') { // ô nhập ĐVT tự do ngay tại chỗ (sửa được)
+          const cur = units(l.MaSP ? prod(l.MaSP) : null).some(x => norm(x) === norm(l.DonVi)) ? '' : l.DonVi;
+          const inp = document.createElement('input'); inp.className = 'lu'; inp.value = cur; inp.placeholder = 'Nhập ĐVT'; let done = false;
+          const fin = ok => { if (done) return; done = true; const v = inp.value.trim(); if (ok && v) { l.DonVi = v; save(); } render(); };
+          inp.onkeydown = e => { if (e.key === 'Enter') fin(true); else if (e.key === 'Escape') fin(false); }; inp.onblur = () => fin(true);
+          s.replaceWith(inp); inp.focus(); return;
+        }
         l.DonVi = u; const d = S.cart.findIndex((x, j) => j !== +s.dataset.u && x.MaSP && x.MaSP === l.MaSP && norm(x.DonVi) === norm(u));
         if (d >= 0) { S.cart[d].SoLuong = Math.round((S.cart[d].SoLuong + l.SoLuong) * 1000) / 1000; S.cart.splice(+s.dataset.u, 1); }
         save(); render(); });
