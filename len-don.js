@@ -75,6 +75,11 @@
   .ld .pc.add{min-height:3.7rem}.ld .pc.add .pl{font-size:1.2rem}
   .ldtop{display:flex;align-items:center;gap:.6rem;margin:.1rem 0 .55rem}.ldtop .ldback{flex:0 0 auto;width:2.6rem;height:2.6rem;border-radius:.8rem;border:1px solid #d9e2ed;background:#fff;color:#0b2748;font-size:1.3rem;font-weight:800;display:grid;place-items:center;padding:0;box-shadow:0 2px 8px rgba(18,55,95,.08)}
   .ldtop b{font-size:1.25rem;letter-spacing:.02em;color:#0b2748}.ldtop span{color:#718096;font-size:.82rem;margin-left:auto;text-align:right;line-height:1.2}
+  /* V11.0.20: hộp thư đi */
+  .ld .sd.out{border-left-color:#94a3b8;background:#f8fafc}.ld .sd.err{border-left-color:#d93636;background:#fff7f7}
+  .sd-st.out{background:#eef2f7;color:#334155}.sd-st.err{background:#fde8e8;color:#b91c1c}
+  .sd-st .spin{display:inline-block;width:.7rem;height:.7rem;border:2px solid #94a3b8;border-top-color:transparent;border-radius:50%;margin-right:.3rem;vertical-align:-1px;animation:ldSpin .8s linear infinite}
+  @keyframes ldSpin{to{transform:rotate(360deg)}}
   /* V11.0.19: Đơn đã gửi */
   .ld .sd-bar{display:flex;align-items:center;justify-content:space-between;margin:.2rem 0 .4rem}.ld .sd-bar button{padding:.45rem .8rem;font-size:.9rem}
   .ld .sd-sec{font-weight:800;color:#0b2748;margin:.9rem 0 .45rem;font-size:1rem}.ld .sd-sec span{display:inline-block;min-width:1.4rem;text-align:center;border-radius:99px;background:#eef3f9;padding:0 .4rem;font-size:.85rem;margin-left:.2rem}
@@ -131,6 +136,31 @@
   const hl = (name, raw) => { const q = norm(raw).trim().split(/\s+/).filter(Boolean); if (!q.length) return esc(name);
     return name.split(/(\s+)/).map(w => { const t = q.find(x => norm(w).startsWith(x)); return t ? `<mark>${esc(w.slice(0, t.length))}</mark>${esc(w.slice(t.length))}` : esc(w); }).join(''); };
 
+  /* ===== V11.0.20 HỘP THƯ ĐI: bấm Gửi là xong ngay, đơn tự chuyển về cửa hàng ở nền (mạng chậm/mất vẫn không mất đơn, không trùng – ReqId) ===== */
+  const OB_KEY = 'ld_outbox';
+  let obApi = null, obBusy = false, obTimer = 0;
+  const obGet = () => { try { return JSON.parse(localStorage.getItem(OB_KEY) || '[]') || []; } catch (e) { return []; } };
+  const obSet = a => { try { localStorage.setItem(OB_KEY, JSON.stringify(a)); } catch (e) {} window.dispatchEvent(new CustomEvent('ld-outbox')); };
+  const obTransient = e => !!(e && (e.transient || /quá thời gian|kết nối|Không gọi được|không phản hồi đúng|đang bận|Failed to fetch|network|timeout/i.test(e.message || String(e))));
+  async function flush(callApi) {
+    if (callApi) obApi = callApi; if (!obApi || obBusy) return; obBusy = true; clearTimeout(obTimer);
+    try {
+      for (;;) {
+        const q = obGet().filter(x => !x.err); if (!q.length) break;
+        const it = q[0];
+        try {
+          const r = await obApi('bhSaveDraft', it.p);
+          obSet(obGet().filter(x => x.id !== it.id));
+          window.dispatchEvent(new CustomEvent('ld-sent', { detail: { ok: true, MaNhap: r && r.MaNhap, upd: !!it.p.MaNhap } }));
+        } catch (e) {
+          if (obTransient(e)) { obTimer = setTimeout(() => flush(), 15000); break; } // mạng/máy chủ chập chờn → thử lại sau
+          obSet(obGet().map(x => x.id === it.id ? Object.assign({}, x, { err: e.message || String(e) }) : x));
+          window.dispatchEvent(new CustomEvent('ld-sent', { detail: { ok: false, err: e.message || String(e) } }));
+        }
+      }
+    } finally { obBusy = false; }
+  }
+  window.addEventListener('online', () => flush());
   function mount(el, opt) {
     if (!document.getElementById('ld-css')) { const st = document.createElement('style'); st.id = 'ld-css'; st.textContent = CSS; document.head.appendChild(st); }
     const S = { cat: null, P: [], cart: [], kh: null, newKh: null, tab: 'pick', q: '', grp: '', editId: '', note: '', freq: {}, sugI: 0, sug: [] };
@@ -338,14 +368,34 @@
       m.querySelector('#ldNk').onclick = () => { const ten = m.querySelector('#ldNt').value.trim(); if (!ten) return alert('Nhập tên khách mới');
         S.newKh = { ten, sdt: m.querySelector('#ldNs').value.trim() }; S.kh = null; save(); closeSheet(); render(); };
     }
-    async function send() {
-      const btn = document.getElementById('ldSend'); btn.disabled = true; btn.textContent = 'Đang gửi…';
-      try {
-        const upd = !!S.editId;
-        const r = await call('bhSaveDraft', { MaNhap: S.editId, MaKH: S.kh ? S.kh.MaKH : '', TenKhachMoi: S.newKh ? S.newKh.ten : '', SdtKhachMoi: S.newKh ? S.newKh.sdt : '',
-          items: S.cart.map(l => ({ MaSP: l.MaSP, TenSP: l.TenSP, DonVi: l.DonVi, SoLuong: l.SoLuong })), GhiChu: S.note || '' });
-        reset(); S.tab = 'mine'; render(); msg((upd ? '✅ Đã cập nhật đơn ' : '✅ Đã gửi đơn ') + r.MaNhap + ' về cửa hàng');
-      } catch (e) { msg(e.message || String(e), true); btn.disabled = false; btn.textContent = S.editId ? 'Cập nhật đơn' : 'Gửi đơn'; }
+    function send() {
+      if (!S.cart.length) return;
+      const upd = !!S.editId, id = 'cc' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+      const p = { ReqId: id, MaNhap: S.editId, MaKH: S.kh ? S.kh.MaKH : '', TenKhachMoi: S.newKh ? S.newKh.ten : '', SdtKhachMoi: S.newKh ? S.newKh.sdt : '',
+        items: S.cart.map(l => ({ MaSP: l.MaSP, TenSP: l.TenSP, DonVi: l.DonVi, SoLuong: l.SoLuong })), GhiChu: S.note || '' };
+      obSet(obGet().concat([{ id, p, at: Date.now(), kh: khName() }]));
+      reset(); S.tab = 'mine'; render(); window.scrollTo({ top: 0 });
+      msg(upd ? '📤 Đã gửi bản sửa – đang chuyển về cửa hàng…' : '📤 Đã gửi đơn – đang chuyển về cửa hàng…');
+      flush(call);
+    }
+    function reopenOut(o) {
+      if (S.cart.length && !confirm('Đơn đang lên dở sẽ bị thay. Tiếp tục?')) return;
+      closeSheet(); const p = o.p;
+      S.editId = p.MaNhap || ''; S.cart = p.items.map(x => Object.assign({}, x));
+      S.kh = p.MaKH && S.cat ? S.cat.customers.find(c => c.MaKH === p.MaKH) || null : null;
+      S.newKh = p.TenKhachMoi ? { ten: p.TenKhachMoi, sdt: p.SdtKhachMoi || '' } : null; S.note = p.GhiChu || '';
+      obSet(obGet().filter(x => x.id !== o.id)); save(); S.tab = 'cart'; render(); msg('Sửa lại rồi bấm ' + (S.editId ? 'Cập nhật đơn' : 'Gửi đơn'));
+    }
+    function openOut(o) {
+      sheet(`<div class="sd-h"><h3>${esc(o.kh || 'Đơn')}</h3><span class="sd-st ${o.err ? 'err' : 'wait'}">${o.err ? '⚠ Chưa gửi được' : '📤 Đang gửi về cửa hàng…'}</span></div>
+        ${o.err ? `<div class="sd-lock" style="background:#fde8e8;color:#b91c1c">${esc(o.err)}</div>` : '<div class="mut">Đơn đã lưu trên máy, tự gửi khi có mạng. Có thể thoát app.</div>'}
+        <div class="sd-items">${o.p.items.map((x, i) => `<div class="sd-it"><span class="i">${i + 1}</span><span class="t">${esc(x.TenSP)}</span><b>${qs(x.SoLuong)} ${esc(x.DonVi || '')}</b></div>`).join('')}</div>
+        <div class="row">${o.err ? '<button class="s dl" id="obDrop">Bỏ đơn</button><button id="obEdit" style="flex:2">✎ Mở lại để sửa</button>' : '<button id="obRetry" style="flex:2">⟳ Gửi lại ngay</button>'}</div>
+        <div class="row"><button class="s" id="ldClose">Đóng</button></div>`);
+      document.getElementById('ldClose').onclick = closeSheet;
+      const e = document.getElementById('obEdit'); if (e) e.onclick = () => reopenOut(o);
+      const d = document.getElementById('obDrop'); if (d) d.onclick = () => { if (confirm('Bỏ hẳn đơn chưa gửi được này?')) { obSet(obGet().filter(x => x.id !== o.id)); closeSheet(); } };
+      const r = document.getElementById('obRetry'); if (r) r.onclick = () => { closeSheet(); flush(call); };
     }
     /* ===== ĐƠN ĐÃ GỬI: xem lại · sửa / huỷ khi cửa hàng CHƯA xem · lịch sử đã xuất hoá đơn 30 ngày ===== */
     const fdt = t => { const d = new Date(t); return isNaN(d) ? '' : d.toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }); };
@@ -388,9 +438,14 @@
           <div class="mut">${esc(d.MaNhap || '')}${d.MaDon ? ' → ' + esc(d.MaDon) : ''} · ${(d.items || []).length} mặt hàng · ${esc(fdt(d.MaDon ? d.ThoiGian : d.CapNhat))}</div>
           <div class="sd-li">${itemsTxt(d, 3)}</div>${st.k === 'wait' ? '<div class="sd-act">✎ Chạm để xem · sửa · huỷ</div>' : ''}</div>`; };
         const sec = (t, a, note) => a.length ? `<div class="sd-sec">${t} <span>${a.length}</span></div>${note ? `<div class="mut" style="margin:-.2rem 0 .4rem">${note}</div>` : ''}${a.map(card).join('')}` : '';
+        const ob = obGet();
+        const obCard = o => `<div class="sd ${o.err ? 'err' : 'out'}" data-ob="${esc(o.id)}"><div class="sd-top"><b>${esc(o.kh || '')}</b><span class="sd-st ${o.err ? 'err' : 'out'}">${o.err ? '⚠ Lỗi' : '<i class="spin"></i>Đang gửi'}</span></div>
+          <div class="mut">${o.p.MaNhap ? 'Sửa đơn ' + esc(o.p.MaNhap) + ' · ' : ''}${o.p.items.length} mặt hàng · ${esc(fdt(o.at))}</div><div class="sd-li">${itemsTxt(o.p, 3)}</div>${o.err ? `<div class="sd-act" style="color:#b91c1c">${esc(o.err)}</div>` : ''}</div>`;
+        const obHtml = ob.length ? `<div class="sd-sec">📤 Đang chuyển về cửa hàng <span>${ob.length}</span></div>${ob.map(obCard).join('')}` : '';
         body.innerHTML = `<div class="sd-bar"><span class="mut">${loading ? 'Đang cập nhật…' : 'Đơn bạn đã gửi về cửa hàng'}</span><button class="s" id="ldRf">⟳ Tải lại</button></div>`
-          + (sec('🕓 Chờ cửa hàng xem', wait, 'Còn sửa / huỷ được cho tới khi cửa hàng xem đơn.') + sec('👀 Cửa hàng đã xem – đang xử lý', seen) + sec('✅ Đã xuất hoá đơn (30 ngày)', done)
-            || '<div class="empty-sd">Chưa có đơn nào.<br>Đơn bạn gửi sẽ hiện ở đây để xem lại.</div>');
+          + obHtml + (sec('🕓 Chờ cửa hàng xem', wait, 'Còn sửa / huỷ được cho tới khi cửa hàng xem đơn.') + sec('👀 Cửa hàng đã xem – đang xử lý', seen) + sec('✅ Đã xuất hoá đơn (30 ngày)', done)
+            || (obHtml ? '' : '<div class="empty-sd">Chưa có đơn nào.<br>Đơn bạn gửi sẽ hiện ở đây để xem lại.</div>'));
+        body.querySelectorAll('.sd[data-ob]').forEach(c => c.onclick = () => { const o = obGet().find(x => x.id === c.dataset.ob); if (o) openOut(o); });
         const all = list.concat(done);
         body.querySelectorAll('.sd[data-k]').forEach(c => c.onclick = () => { const d = all.find(x => (x.MaNhap || x.MaDon) === c.dataset.k); if (d) openSent(d); });
         body.querySelector('#ldRf').onclick = () => renderMine(body, true);
@@ -400,9 +455,15 @@
         if (S.tab === 'mine' && body.isConnected) draw(r, false); }
       catch (e) { if (body.isConnected) { if (cached) draw(cached, false); body.insertAdjacentHTML('afterbegin', `<div class="msg err">${esc(e.message)}</div>`); } }
     }
+    // hộp thư đi đổi → vẽ lại tab Đã gửi; gửi xong → báo + tải lại danh sách
+    const onOb = () => { if (!document.body.contains(el)) return window.removeEventListener('ld-outbox', onOb); if (S.tab === 'mine' && !document.getElementById('ldModal')) renderMine(el.querySelector('#ldBody')); };
+    const onSent = ev => { if (!document.body.contains(el)) return window.removeEventListener('ld-sent', onSent); const d = ev.detail || {};
+      msg(d.ok ? '✅ Cửa hàng đã nhận ' + (d.upd ? 'bản sửa đơn ' : 'đơn ') + (d.MaNhap || '') : '⚠ Chưa gửi được: ' + d.err + ' – xem ở mục Đang chuyển', !d.ok); };
+    window.addEventListener('ld-outbox', onOb); window.addEventListener('ld-sent', onSent);
+    flush(call);
     render();
     call('bhCatalog', {}).then(c => { setCat(c); try { localStorage.setItem('ld_cat', JSON.stringify(c)); } catch (e) {} if (S.tab === 'pick' && !document.getElementById('ldModal')) render(); })
       .catch(e => { if (!S.cat) msg('Không tải được danh mục: ' + e.message, true); });
   }
-  window.LenDon = { mount };
+  window.LenDon = { mount, flush };
 })();
