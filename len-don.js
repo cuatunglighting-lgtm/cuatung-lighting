@@ -13,7 +13,7 @@
   .ld input,.ld textarea,.ldm input{font:inherit;width:100%;padding:.7rem .8rem;border:1px solid #d9e2ed;border-radius:.7rem;background:#fff;color:#111;font-size:16px}
   .ld .kh{display:flex;align-items:center;gap:.7rem;background:#fff;border:1px solid var(--bd);border-radius:14px;padding:.6rem .75rem;cursor:pointer;box-shadow:0 4px 14px rgba(18,55,95,.06)}
   .ld .kh .av{width:2.6rem;height:2.6rem;border-radius:50%;background:var(--p);color:#fff;display:grid;place-items:center;font-weight:800;flex:0 0 auto}
-  .ld .kh .n{flex:1;min-width:0}.ld .kh b{display:block}.ld .kh .ch{color:var(--p2);font-weight:700;font-size:.9rem}
+  .ld .kh .n{flex:1;min-width:0}.ld .kh b{display:block}.ld .kh .ch{color:var(--p2);font-weight:800;font-size:1.08rem;white-space:nowrap;padding:.45rem .75rem;border-radius:12px;background:#eef6ff;border:1px solid #cfe3fb}.ld .kh b{font-size:1.1rem}
   .ld .tabs{display:flex;gap:.3rem;background:var(--soft);padding:.25rem;border-radius:.8rem;margin:.6rem 0}.ld .tabs button{flex:1;background:transparent;color:var(--mut);padding:.55rem .3rem}.ld .tabs button.on{background:#fff;color:#0b2748;box-shadow:0 1px 4px rgba(0,0,0,.08)}
   .ld .tabs .bd{display:inline-block;min-width:1.3rem;padding:0 .35rem;border-radius:99px;background:var(--red);color:#fff;font-size:.78rem;line-height:1.3rem;margin-left:.2rem}
   .ld .srch{position:relative}.ld .srch input{padding-left:2.5rem;min-height:3rem;border-radius:.9rem;box-shadow:0 4px 14px rgba(18,55,95,.06)}
@@ -119,7 +119,7 @@
 
     function render() {
       const n = S.cart.length;
-      el.innerHTML = `<div class="kh" id="ldKh"><div class="av">${esc(khAv())}</div><div class="n"><b>${esc(khName())}</b><span class="mut">${esc(khSub())}</span></div><span class="ch">Đổi ›</span></div>
+      el.innerHTML = `<div class="kh" id="ldKh"><div class="av">${esc(khAv())}</div><div class="n"><b>${esc(khName())}</b><span class="mut">${esc(khSub())}</span></div><span class="ch">Chọn khách ›</span></div>
         ${S.editId ? `<div class="msg">✎ Đang sửa đơn <b>${esc(S.editId)}</b>. <a href="#" id="ldStop">Bỏ sửa</a></div>` : ''}
         <div class="tabs"><button data-t="pick" class="${S.tab === 'pick' ? 'on' : ''}">Chọn hàng</button><button data-t="cart" class="${S.tab === 'cart' ? 'on' : ''}">Đơn hàng${n ? `<span class="bd">${n}</span>` : ''}</button><button data-t="mine" class="${S.tab === 'mine' ? 'on' : ''}">Đơn đã gửi</button></div>
         <div id="ldMsg" class="msg" style="display:none"></div><div id="ldBody"></div>`;
