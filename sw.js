@@ -4,7 +4,7 @@
 // Đăng ký TRƯỚC OneSignal và chặn bộ xử lý của OneSignal (nó mở lại trang theo link).
 self.addEventListener('notificationclick',e=>{e.stopImmediatePropagation();e.notification.close();e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(list=>{const c=list.find(w=>w.url.startsWith(self.registration.scope));if(c){try{c.postMessage({type:'ntf-click'})}catch(_){}return c.focus()}return self.clients.openWindow(self.registration.scope)}))});
 try{importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js')}catch(e){}
-const CACHE='cuatung-lighting-v11.1.0-shell';
+const CACHE='cuatung-lighting-v11.1.1-shell';
 const ASSETS=['./','./index.html','./style.css','./app.js','./len-don.js','./config.js','./manifest.json','./assets/logo.png','./assets/icon-192x192.png','./assets/icon-512x512.png','./assets/apple-touch-icon.png','./assets/favicon-32.png','./assets/icon-maskable-192x192.png','./assets/icon-maskable-512x512.png','./assets/icon-32x32.png','./assets/icon-96x96.png'];
 const NET_TIMEOUT_MS=2500;
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting())));

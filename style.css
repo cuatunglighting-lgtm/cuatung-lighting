@@ -730,3 +730,7 @@ html.rpt-only{--tbh:0px}html.rpt-only body{padding-top:0}
 .today-top .mbox span.mbox-m{font-size:11px}
 .today-top .mbox span.mbox-s{display:block;background:none;border:0;padding:0;font-size:11.5px;line-height:1.3}
 @media (max-width:360px){.today-top .tt-l>b{white-space:normal}}
+/* V11.1.1 */
+.v1-base .v1-auto-hd{margin-bottom:6px}.v1-sw{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700}
+.v1-base .b-map{display:flex;align-items:center;justify-content:center;text-decoration:none}
+.v1-base .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
